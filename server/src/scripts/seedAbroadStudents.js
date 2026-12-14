@@ -1,7 +1,10 @@
 // One-off script: create demo "already abroad" students for the network map.
 //   cd server && node src/scripts/seedAbroadStudents.js
 // Safe to re-run: skips accounts that already exist.
+// Passwords: pass one as the first argument, or a random one is generated
+// per account and printed to your terminal only. Never commit a password.
 import "dotenv/config";
+import { randomBytes } from "node:crypto";
 import mongoose from "mongoose";
 import dns from "node:dns";
 import User from "../models/User.js";
@@ -47,7 +50,7 @@ for (const d of DEMO) {
   await User.create({
     name: d.name,
     email,
-    password: "demo12345",
+    password: process.argv[2] || randomBytes(9).toString("base64url"),
     role: "student",
     studentProfile: {
       abroad: {
@@ -63,7 +66,7 @@ for (const d of DEMO) {
       },
     },
   });
-  console.log(`  ✔ ${d.name} — ${d.university}, ${d.city}`);
+  console.log(`  ✔ ${d.name} — ${d.university}, ${d.city}${process.argv[2] ? "" : " (random password; reset it from the admin side if needed)"}`);
 }
 
 console.log("✅ Done.");

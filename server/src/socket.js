@@ -3,6 +3,7 @@
 import { Server } from "socket.io";
 import jwt from "jsonwebtoken";
 import Conversation from "./models/Conversation.js";
+import { corsOrigin } from "./config/cors.js";
 
 let io = null;
 export const getIO = () => io;
@@ -13,7 +14,7 @@ const online = new Map();
 
 export const initSocket = (httpServer) => {
   io = new Server(httpServer, {
-    cors: { origin: true }, // dev-friendly; tighten to the real domain on deploy
+    cors: { origin: corsOrigin }, // same allow-list as the REST API (config/cors.js)
   });
 
   // Handshake auth: the client sends its JWT; no valid token → no socket.

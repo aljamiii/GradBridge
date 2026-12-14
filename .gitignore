@@ -12,3 +12,6 @@ client/dist/
 .vscode/
 .DS_Store
 Thumbs.db
+
+# Demo account credentials written by server/src/scripts/seedDemoCohort.js
+*.local.csv

@@ -2,7 +2,7 @@
 // Usage, from the server/ folder:
 //   node src/scripts/seedAdmin.js <email> <password> [name]
 // Example:
-//   node src/scripts/seedAdmin.js admin@gradbridge.dev admin12345 "Platform Admin"
+//   node src/scripts/seedAdmin.js <email> <a-long-random-password> "Platform Admin"
 import "dotenv/config";
 import mongoose from "mongoose";
 import dns from "node:dns";

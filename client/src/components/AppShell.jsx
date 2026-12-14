@@ -32,6 +32,7 @@ const NAV = {
     {
       label: "Planning tools",
       items: [
+        { to: "/decision-report", icon: "sparkles", label: "Decision Report" },
         { to: "/cost-predictor", icon: "wallet", label: "Cost Predictor" },
         { to: "/eligibility", icon: "target", label: "Eligibility Check" },
         { to: "/compatibility", icon: "puzzle", label: "Compatibility" },
@@ -315,7 +316,7 @@ export default function AppShell({ children }) {
   return (
     <div className="flex min-h-screen">
       {/* desktop sidebar */}
-      <aside className="glass-panel fixed inset-y-0 left-0 z-30 hidden w-64 border-r lg:block">
+      <aside className="glass-panel fixed inset-y-0 left-0 z-30 hidden w-64 border-r lg:block print:hidden">
         <SidebarContent user={user} unread={unread} requests={pendingCount} onLogout={handleLogout} />
       </aside>
 
@@ -337,7 +338,7 @@ export default function AppShell({ children }) {
       )}
 
       {/* content column */}
-      <div className="flex min-w-0 flex-1 flex-col lg:pl-64">
+      <div className="flex min-w-0 flex-1 flex-col lg:pl-64 print:pl-0">
         <Topbar user={user} unread={unread}
           drawerOpen={drawerOpen} drawerTriggerRef={drawerTriggerRef}
           onOpenDrawer={() => setDrawerOpen(true)} />
@@ -362,7 +363,7 @@ function Topbar({ user, unread, onOpenDrawer, drawerOpen, drawerTriggerRef }) {
   return (
     <header
       className={cx(
-        "glass sticky top-0 z-20 flex h-16 shrink-0 items-center gap-3 px-4 transition-shadow sm:px-6",
+        "glass sticky top-0 z-20 flex h-16 shrink-0 items-center gap-3 px-4 transition-shadow sm:px-6 print:hidden",
         scrolled ? "border-b border-slate-200/70 shadow-[0_1px_12px_rgb(15_23_42/0.05)]" : "border-b border-transparent"
       )}
     >

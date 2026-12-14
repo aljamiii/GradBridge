@@ -9,6 +9,7 @@ import { Badge, Button, Card, CardTitle, Page, PageHeader, Stat, cx } from "../c
 
 const STUDENT_ACTIONS = [
   { to: "/cost-predictor", icon: "wallet", label: "Predict my costs", desc: "First-year budget in USD + BDT" },
+  { to: "/decision-report", icon: "sparkles", label: "Decision report", desc: "Which country fits you best" },
   { to: "/eligibility", icon: "target", label: "Check eligibility", desc: "Gaps against a program" },
   { to: "/scholarships", icon: "gift", label: "Find scholarships", desc: "Scraped and reviewed daily" },
   { to: "/network-map", icon: "map", label: "Open network map", desc: "Students already abroad" },

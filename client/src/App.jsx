@@ -27,6 +27,7 @@ const AdminMentors = lazy(() => import("./pages/AdminMentors"));
 const Universities = lazy(() => import("./pages/Universities"));
 const CostPredictor = lazy(() => import("./pages/CostPredictor"));
 const Eligibility = lazy(() => import("./pages/Eligibility"));
+const DecisionReport = lazy(() => import("./pages/DecisionReport"));
 const DestinationAdvisor = lazy(() => import("./pages/DestinationAdvisor"));
 const Mentors = lazy(() => import("./pages/Mentors"));
 const Bookings = lazy(() => import("./pages/Bookings"));
@@ -115,6 +116,7 @@ export default function App() {
           <Route path="/universities" element={guarded(<Universities />, STUDENT)} />
           <Route path="/cost-predictor" element={guarded(<CostPredictor />, STUDENT)} />
           <Route path="/eligibility" element={guarded(<Eligibility />, STUDENT)} />
+          <Route path="/decision-report" element={guarded(<DecisionReport />, STUDENT)} />
           <Route path="/destination-advisor" element={guarded(<DestinationAdvisor />, STUDENT)} />
           <Route path="/mentors" element={guarded(<Mentors />, STUDENT)} />
           <Route path="/network-map" element={guarded(<NetworkMap />, STUDENT)} />

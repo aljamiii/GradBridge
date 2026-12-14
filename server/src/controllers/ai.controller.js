@@ -1,113 +1,32 @@
 // CONTROLLER: AI features powered by Gemini (Module 1 & 2 of the spec).
 import { generateJSON, generateText, embedText } from "../services/gemini.js";
-import { getRatesUSD } from "../services/exchangeRate.js";
+import { estimateFirstYearCost } from "../services/costEstimate.js";
 import { getWeather } from "../services/weather.js";
 import KnowledgeChunk from "../models/KnowledgeChunk.js";
+import { scoreEligibility, WEIGHTS } from "../services/eligibilityRules.js";
+import { supportedCountries, REQUIREMENTS_REVIEWED } from "../data/admissionRequirements.js";
 
 // ---------- AI Budget & Cost Predictor ----------
 // Spec: student inputs target country, city, lifestyle level → AI generates a
 // realistic first-year cost breakdown, cross-checked against live exchange
 // rates. Results are cached per request to reduce repeated API calls.
 
-const costCache = new Map(); // key → { data, expires }
-const COST_CACHE_TTL_MS = 24 * 60 * 60 * 1000; // costs don't change daily
-
-// The exact JSON shape we force Gemini to return (all amounts in USD).
-const costSchema = {
-  type: "object",
-  properties: {
-    tuitionPerYear: { type: "number" },
-    visaFees: { type: "number" },
-    flightOneWay: { type: "number" },
-    healthInsurancePerYear: { type: "number" },
-    housingDeposit: { type: "number" },
-    monthlyLiving: { type: "number" },
-    currencyLocal: { type: "string", description: "ISO code like CAD or GBP" },
-    notes: {
-      type: "array",
-      items: { type: "string" },
-      description: "3-4 short practical tips specific to this city and lifestyle",
-    },
-  },
-  required: [
-    "tuitionPerYear", "visaFees", "flightOneWay", "healthInsurancePerYear",
-    "housingDeposit", "monthlyLiving", "currencyLocal", "notes",
-  ],
-};
+// The estimate itself lives in services/costEstimate.js so the Decision Report
+// agent and the MCP server use exactly the same numbers.
 
 // POST /api/ai/cost-predictor   body: { country, city, lifestyle }
 export const predictCost = async (req, res, next) => {
   try {
-    const country = (req.body.country || "").trim();
-    const city = (req.body.city || "").trim();
-    const lifestyle = ["frugal", "moderate", "comfortable"].includes(req.body.lifestyle)
-      ? req.body.lifestyle
-      : "moderate";
-
-    if (!country) {
-      return res.status(400).json({ success: false, message: "Please provide a target country." });
-    }
-
-    // Per-request cache (spec requirement): same country+city+lifestyle
-    // within 24h → no repeated Gemini call.
-    const key = `${country}|${city}|${lifestyle}`.toLowerCase();
-    const hit = costCache.get(key);
-    if (hit && hit.expires > Date.now()) {
-      return res.json({ success: true, cached: true, ...hit.data });
-    }
-
-    const prompt = `You are a study-abroad cost advisor for Bangladeshi students starting a Master's degree.
-
-Estimate realistic FIRST-YEAR costs in USD for an international graduate student:
-- Destination: ${city ? `${city}, ` : ""}${country}
-- Lifestyle: ${lifestyle} (frugal = shared housing & cooking at home, moderate = balanced, comfortable = own studio & eating out)
-
-Rules:
-- tuitionPerYear: typical public-university international tuition for that country (use an average, not the most expensive school).
-- monthlyLiving: rent share + food + transport + phone for that lifestyle in that city.
-- Use current realistic prices. Be honest, not optimistic.
-- notes: 3-4 short practical money tips specific to this destination and lifestyle.`;
-
-    // 1) AI estimate + 2) live exchange rates, then cross-check into BDT.
-    const [estimate, rates] = await Promise.all([
-      generateJSON(prompt, costSchema),
-      getRatesUSD(),
-    ]);
-
-    const yearlyLiving = estimate.monthlyLiving * 12;
-    const totalUSD =
-      estimate.tuitionPerYear + estimate.visaFees + estimate.flightOneWay +
-      estimate.healthInsurancePerYear + estimate.housingDeposit + yearlyLiving;
-
-    const bdtRate = rates.BDT ?? null;
-    const localRate = rates[estimate.currencyLocal] ?? null;
-
-    const data = {
-      input: { country, city: city || null, lifestyle },
-      breakdownUSD: {
-        tuitionPerYear: estimate.tuitionPerYear,
-        visaFees: estimate.visaFees,
-        flightOneWay: estimate.flightOneWay,
-        healthInsurancePerYear: estimate.healthInsurancePerYear,
-        housingDeposit: estimate.housingDeposit,
-        monthlyLiving: estimate.monthlyLiving,
-        yearlyLiving,
-      },
-      totalUSD: Math.round(totalUSD),
-      totalBDT: bdtRate ? Math.round(totalUSD * bdtRate) : null,
-      exchange: {
-        usdToBdt: bdtRate,
-        currencyLocal: estimate.currencyLocal,
-        usdToLocal: localRate,
-        source: "open.er-api.com (live)",
-      },
-      notes: estimate.notes,
-    };
-
-    costCache.set(key, { data, expires: Date.now() + COST_CACHE_TTL_MS });
-
-    res.json({ success: true, cached: false, ...data });
+    const data = await estimateFirstYearCost({
+      country: req.body.country,
+      city: req.body.city,
+      lifestyle: req.body.lifestyle,
+    });
+    res.json({ success: true, ...data });
   } catch (err) {
+    if (err.statusCode === 400) {
+      return res.status(400).json({ success: false, message: err.message });
+    }
     next(err);
   }
 };
@@ -119,42 +38,53 @@ Rules:
 const eligibilityCache = new Map();
 const ELIG_CACHE_TTL_MS = 12 * 60 * 60 * 1000;
 
-const eligibilitySchema = {
+// GET /api/ai/eligibility/countries — the destinations the rule table covers,
+// plus the weights, so the UI can show exactly how a score is built.
+export const getEligibilityCountries = (req, res) => {
+  res.json({ success: true, countries: supportedCountries, weights: WEIGHTS, reviewed: REQUIREMENTS_REVIEWED });
+};
+
+// The model only writes words around the rule result — it never sees a field
+// it could use to change the verdict.
+const eligibilityExplainSchema = {
   type: "object",
   properties: {
-    verdict: { type: "string", enum: ["eligible", "borderline", "not-eligible"] },
     summary: {
       type: "string",
-      description: "2-3 sentence honest overall assessment, spoken directly to the student",
+      description: "2-3 sentence honest assessment spoken to the student, consistent with the given verdict",
     },
-    gaps: {
+    gapAdvice: {
       type: "array",
       items: {
         type: "object",
         properties: {
-          area: { type: "string", description: "e.g. English test, CGPA, Research experience" },
-          requirement: { type: "string", description: "what this program typically requires" },
-          yourStatus: { type: "string", description: "what the student currently has" },
-          severity: { type: "string", enum: ["critical", "moderate", "minor"] },
-          advice: { type: "string", description: "one concrete step to close this gap" },
+          area: { type: "string", description: "must exactly match one gap area given" },
+          advice: { type: "string", description: "ONE concrete, actionable step to close this gap" },
         },
-        required: ["area", "requirement", "yourStatus", "severity", "advice"],
+        required: ["area", "advice"],
       },
     },
     strengths: {
       type: "array",
       items: { type: "string" },
-      description: "2-3 things in this profile that help the application",
+      description: "2-3 things in this profile the student should emphasise",
     },
   },
-  required: ["verdict", "summary", "gaps", "strengths"],
+  required: ["summary", "gapAdvice", "strengths"],
 };
 
-// POST /api/ai/eligibility   body: { university, program, degreeLevel }
+// POST /api/ai/eligibility   body: { university, program, degreeLevel, country }
+//
+// Two stages, deliberately separated:
+//   1. RULES decide — scoreEligibility() compares the profile with a published
+//      requirements table using fixed weights. Zero model calls.
+//   2. AI explains — Gemini gets the rule result and writes the summary, one
+//      action per gap, and strengths. The verdict is always taken from stage 1.
 export const analyzeEligibility = async (req, res, next) => {
   try {
     const university = (req.body.university || "").trim();
     const program = (req.body.program || "").trim();
+    const country = (req.body.country || "").trim();
     const degreeLevel = ["Masters", "PhD"].includes(req.body.degreeLevel)
       ? req.body.degreeLevel
       : "Masters";
@@ -165,7 +95,6 @@ export const analyzeEligibility = async (req, res, next) => {
         .json({ success: false, message: "Please provide a university and a program." });
     }
 
-    // The analysis is only as good as the profile — require the essentials.
     const p = req.user.studentProfile ?? {};
     if (p.cgpa == null || !p.degree) {
       return res.status(400).json({
@@ -174,131 +103,82 @@ export const analyzeEligibility = async (req, res, next) => {
       });
     }
 
-    const english =
-      p.englishTest?.name && p.englishTest.name !== "None"
-        ? `${p.englishTest.name} ${p.englishTest.score ?? "(score not given)"}`
-        : "No English test taken yet";
+    // ---- Stage 1: rules ----
+    const ruling = scoreEligibility(p, { country, university, degreeLevel });
 
-    const research = p.researchExperience ?? {};
-    console.log("RESEARCH PROFILE:", research);
-    console.log("DEGREE LEVEL:", degreeLevel);
-
-    const researchStatus = research.hasExperience
-      ? [
-          `Yes`,
-          `Type: ${research.experienceType || "not specified"}`,
-          `Duration: ${research.months || 0} months`,
-          `Publications: ${research.publications || 0}`,
-          `Description: ${research.description || "not provided"}`,
-        ].join("; ")
-      : "No research experience reported";
-
-    // Cache key includes profile values: if the student updates CGPA or IELTS,
-    // they get a fresh analysis instead of a stale cached one.
+    // Cache on everything that can change the answer.
     const key = [
-      req.user.id,
-      university,
-      program,
-      degreeLevel,
-      p.degree,
-      p.cgpa,
-      english,
-      p.researchInterest || "",
-      research.hasExperience ?? false,
-      research.months ?? 0,
-      research.experienceType || "None",
-      research.description || "",
-      research.publications ?? 0,
+      req.user.id, university, program, degreeLevel, ruling.requirements.countryKey,
+      p.degree, p.cgpa, p.englishTest?.name, p.englishTest?.score,
+      p.researchExperience?.hasExperience, p.researchExperience?.months,
+      p.researchExperience?.publications, p.researchInterest,
     ].join("|").toLowerCase();
     const hit = eligibilityCache.get(key);
     if (hit && hit.expires > Date.now()) {
       return res.json({ success: true, cached: true, ...hit.data });
     }
 
+    // ---- Stage 2: AI explanation of the rule result ----
+    const gapLines = ruling.gaps.length
+      ? ruling.gaps.map((g) => `- ${g.area} (${g.severity}): requires ${g.requirement}; student has ${g.yourStatus}`).join("\n")
+      : "- none";
     const prompt = `You are an honest graduate-admissions advisor for Bangladeshi students.
 
-Assess this student's eligibility for: ${degreeLevel} in ${program} at ${university}.
+A rule engine has ALREADY assessed this application. Its verdict is final —
+do not contradict it, soften it, or re-score anything. Your job is to explain it.
 
-Student profile:
-- Bachelor's degree: ${p.degree}
-- CGPA: ${p.cgpa} out of 4.0
-- English test: ${english}
-- Research interest: ${p.researchInterest || "not specified"}
-- Research experience: ${researchStatus}
+Application: ${degreeLevel} in ${program} at ${university} (${ruling.requirements.countryLabel}, ${ruling.requirements.tier} tier)
+Student: ${p.degree}, CGPA ${p.cgpa}/4.0, research interest: ${p.researchInterest || "not specified"}
 
-Use the TYPICAL published admission requirements for this university and program
-(minimum CGPA/GPA equivalent, English test minimums, research/publication
-expectations${degreeLevel === "PhD" ? ", supervisor fit and research proposal" : ""}).
+Rule-engine verdict: ${ruling.verdict} (${ruling.score.percent}% of points). ${ruling.verdictReason}
+Gaps found by the rules:
+${gapLines}
 
+Write:
+- summary: 2-3 honest sentences to the student that match the verdict above.
+- gapAdvice: for EACH gap listed, one concrete step (e.g. "Retake IELTS aiming for 7.0 — tests run twice monthly in Dhaka"). Use the exact area name.
+- strengths: 2-3 real strengths from the profile. Never invent achievements.`;
 
-Rules:
-- Be honest, not encouraging: if the profile falls short, say "not-eligible" and explain.
-- "borderline" means meets minimums but weak against the typical admitted cohort.
-- Every gap needs ONE concrete, actionable step (e.g., "Retake IELTS aiming for 7.0 — offered twice monthly in Dhaka").
-- If the English test is missing, that is always a gap (severity critical for most programs).
-- List genuine strengths too — what should this student emphasize in their application?
-
-Research-experience rules:
-- Evaluate research experience independently from research interest.
-- Research interest alone is NOT research experience.
-- For PhD applications, no research experience must normally be reported as a critical gap.
-- For research-intensive Master's programs, no research experience should normally be moderate.
-- For taught/coursework Master's programs, research experience may be minor or not required.
-- Publications are valuable but must not automatically be treated as mandatory unless typically required.
-- Consider the duration, experience type, description, and publications together.
-- Do not invent research achievements that are absent from the profile.
-- If research experience is a gap, provide exactly one realistic action the student can complete.`;
-
-    const analysis = await generateJSON(prompt, eligibilitySchema);
-    // Ensure Gemini always returns an array.
-    if (!Array.isArray(analysis.gaps)) {
-      analysis.gaps = [];
+    let explanation = { summary: ruling.verdictReason, gapAdvice: [], strengths: [] };
+    let explainedBy = "rules-only";
+    try {
+      explanation = await generateJSON(prompt, eligibilityExplainSchema);
+      explainedBy = "gemini";
+    } catch (err) {
+      // Fail soft: the verdict never depended on the model, so it still ships.
+      console.warn("[eligibility] explanation unavailable:", err.message);
     }
 
-    if (!Array.isArray(analysis.strengths)) {
-      analysis.strengths = [];
-    }
-
-    const hasResearchGap = analysis.gaps.some((gap) =>
-      String(gap.area || "").toLowerCase().includes("research")
+    const adviceFor = new Map(
+      (explanation.gapAdvice ?? []).map((g) => [String(g.area).toLowerCase(), g.advice])
     );
-    if (
-      degreeLevel === "PhD" &&
-      !research.hasExperience &&
-      !hasResearchGap
-    ) {
-      analysis.gaps.unshift({
-        area: "Research experience",
-        requirement:
-          "PhD programs typically expect evidence of previous research, such as a thesis, research project, or research-assistant work.",
-        yourStatus: "No research experience reported.",
-        severity: "critical",
-        advice:
-          "Complete a supervised research project or undergraduate thesis and document your methods and findings before applying.",
-      });
 
-      if (analysis.verdict === "eligible") {
-        analysis.verdict = "borderline";
-      }
-    }
-    console.log("FINAL ANALYSIS:", analysis);
-    console.log("FINAL GAPS:", analysis.gaps);
     const data = {
-      input: { university, program, degreeLevel },
+      input: { university, program, degreeLevel, country: ruling.requirements.countryLabel },
       profileUsed: {
         degree: p.degree,
         cgpa: p.cgpa,
-        english,
-        researchInterest: p.researchInterest || "Not specified",
-        researchExperience: researchStatus,
+        english: p.englishTest?.name && p.englishTest.name !== "None"
+          ? `${p.englishTest.name} ${p.englishTest.score ?? "(score not given)"}`
+          : "No English test taken yet",
       },
-
-      // Include Gemini's verdict, summary, gaps and strengths
-      ...analysis,
+      // Decided by rules:
+      verdict: ruling.verdict,
+      verdictReason: ruling.verdictReason,
+      score: ruling.score,
+      criteria: ruling.criteria,
+      requirements: ruling.requirements,
+      // Explained by AI:
+      summary: explanation.summary,
+      gaps: ruling.gaps.map((g) => ({
+        ...g,
+        advice: adviceFor.get(g.area.toLowerCase()) ?? "Check the program page for how to meet this requirement.",
+      })),
+      strengths: Array.isArray(explanation.strengths) ? explanation.strengths : [],
+      method: { verdict: "rules", explanation: explainedBy },
     };
 
     eligibilityCache.set(key, { data, expires: Date.now() + ELIG_CACHE_TTL_MS });
-
     res.json({ success: true, cached: false, ...data });
   } catch (err) {
     next(err);

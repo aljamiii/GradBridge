@@ -1,7 +1,7 @@
 // CONTROLLER: scholarships — student browsing + admin review + scrape trigger.
 import Scholarship from "../models/Scholarship.js";
 import ScrapeRun from "../models/ScrapeRun.js";
-import { runScraper } from "../services/scraper.js";
+import { runAuditedScrape } from "../services/scrapeJob.js";
 import DuplicateCandidate from "../models/DuplicateCandidate.js";
 
 // GET /api/scholarships?country=&fundingType=&q=   (students see APPROVED only)
@@ -335,61 +335,11 @@ export const updateScholarship = async (req, res, next) => {
 
 // POST /api/admin/scholarships/scrape — run the pipeline right now.
 export const triggerScrape = async (req, res, next) => {
-  let scrapeRun;
-
   try {
-    scrapeRun = await ScrapeRun.create({
-      status: "running",
-      trigger: "manual",
-      startedAt: new Date(),
-    });
-
-    const report = await runScraper();
-
-    const totalFound = report.reduce(
-      (sum, item) => sum + item.found,
-      0
-    );
-
-    const totalAdded = report.reduce(
-      (sum, item) => sum + item.added,
-      0
-    );
-
-    const totalDuplicates = report.reduce(
-      (sum, item) => sum + item.duplicates,
-      0
-    );
-
-    const totalFlagged = report.reduce(
-      (sum, item) => sum + item.flagged,
-      0
-    );
-
-    scrapeRun.status = "completed";
-    scrapeRun.completedAt = new Date();
-    scrapeRun.results = report;
-    scrapeRun.totalFound = totalFound;
-    scrapeRun.totalAdded = totalAdded;
-    scrapeRun.totalDuplicates = totalDuplicates;
-    scrapeRun.totalFlagged = totalFlagged;
-
-    await scrapeRun.save();
-
-    res.json({
-      success: true,
-      report,
-      scrapeRun,
-    });
+    // Audited: writes a ScrapeRun record (see services/scrapeJob.js).
+    const { report, scrapeRun } = await runAuditedScrape("manual");
+    res.json({ success: true, report, scrapeRun });
   } catch (err) {
-    if (scrapeRun) {
-      scrapeRun.status = "failed";
-      scrapeRun.completedAt = new Date();
-      scrapeRun.errorMessage = err.message;
-
-      await scrapeRun.save();
-    }
-
     next(err);
   }
 };

@@ -10,17 +10,14 @@ const inputClass =
 const VERDICTS = {
   eligible: {
     style: "bg-green-50 border-green-200 text-green-800",
-    emoji: "✅",
     label: "Eligible",
   },
   borderline: {
     style: "bg-amber-50 border-amber-200 text-amber-800",
-    emoji: "⚖️",
     label: "Borderline",
   },
   "not-eligible": {
     style: "bg-red-50 border-red-200 text-red-800",
-    emoji: "❌",
     label: "Not eligible yet",
   },
 };
@@ -39,8 +36,10 @@ export default function Eligibility() {
     university: "",
     program: p.researchInterest ? `MSc in ${p.researchInterest}` : "",
     degreeLevel: "Masters",
+    country: "",
   });
   const [favorites, setFavorites] = useState([]);
+  const [countries, setCountries] = useState([]);
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -50,7 +49,20 @@ export default function Eligibility() {
     api("/api/favorites")
       .then((data) => setFavorites(data.favorites))
       .catch(() => {}); // suggestions are optional — fail silently
+    // Destinations the rule table covers (the verdict is computed from it).
+    api("/api/ai/eligibility/countries")
+      .then((data) => setCountries(data.countries))
+      .catch(() => {});
   }, []);
+
+  // Picking a saved favorite also fills in its country.
+  const setUniversity = (name) => {
+    const fav = favorites.find((f) => f.name === name);
+    const match = fav?.country
+      ? countries.find((c) => c.label.toLowerCase() === fav.country.toLowerCase())
+      : null;
+    setForm((prev) => ({ ...prev, university: name, country: match ? match.label : prev.country }));
+  };
 
   const profileIncomplete = p.cgpa == null || !p.degree;
 
@@ -75,7 +87,7 @@ export default function Eligibility() {
     <div className="mx-auto w-full max-w-4xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
       <h1 className="animate-rise text-2xl font-bold tracking-tight text-ink-900 sm:text-[1.75rem]">Eligibility & Gap Analyzer</h1>
       <p className="mt-1 text-ink-500">
-        An honest AI check of your profile against a program&apos;s typical requirements.
+        Rules score your profile against published requirements; AI then explains each gap and how to close it.
       </p>
 
       {/* Profile snapshot the analysis will use */}
@@ -111,7 +123,7 @@ export default function Eligibility() {
           <label className="block">
             <span className="mb-1 block text-sm font-medium text-slate-600">University *</span>
             <input value={form.university} required list="favorite-unis"
-              onChange={(e) => setForm({ ...form, university: e.target.value })}
+              onChange={(e) => setUniversity(e.target.value)}
               placeholder="University of Toronto" className={inputClass} />
             {/* datalist = native autocomplete from saved favorites */}
             <datalist id="favorite-unis">
@@ -125,6 +137,17 @@ export default function Eligibility() {
             <input value={form.program} required
               onChange={(e) => setForm({ ...form, program: e.target.value })}
               placeholder="MSc in Computer Science" className={inputClass} />
+          </label>
+          <label className="block">
+            <span className="mb-1 block text-sm font-medium text-slate-600">Country *</span>
+            <select value={form.country} required
+              onChange={(e) => setForm({ ...form, country: e.target.value })}
+              className={inputClass}>
+              <option value="">Select destination…</option>
+              {countries.map((c) => (
+                <option key={c.key} value={c.label}>{c.label}</option>
+              ))}
+            </select>
           </label>
         </div>
 
@@ -144,7 +167,7 @@ export default function Eligibility() {
           </div>
           <button type="submit" disabled={loading || profileIncomplete}
             className="rounded-lg bg-brand-600 px-5 py-2.5 font-medium text-white hover:bg-brand-700 disabled:opacity-50">
-            {loading ? "🤖 Analyzing…" : "Analyze my eligibility"}
+            {loading ? "Analyzing…" : "Analyze my eligibility"}
           </button>
         </div>
       </form>
@@ -160,13 +183,64 @@ export default function Eligibility() {
           <div className={`rounded-xl border p-5 ${verdict.style}`}>
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-bold">
-                {verdict.emoji} {verdict.label} — {result.input.degreeLevel} in{" "}
+                {verdict.label} — {result.input.degreeLevel} in{" "}
                 {result.input.program}, {result.input.university}
               </h2>
               {result.cached && <span className="text-xs opacity-60">⚡ cached</span>}
             </div>
             <p className="mt-2 text-sm">{result.summary}</p>
+            {result.verdictReason && (
+              <p className="mt-2 text-xs opacity-75">Verdict computed by rules: {result.verdictReason}</p>
+            )}
           </div>
+
+          {/* How the verdict was computed — every point is visible */}
+          {result.criteria?.length > 0 && (
+            <div className="glass-card rounded-2xl p-5 shadow-[var(--shadow-card)]">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h3 className="text-sm font-semibold uppercase tracking-wide text-ink-400">
+                  How this was scored
+                </h3>
+                <span className="text-sm font-semibold text-ink-900">
+                  {result.score.earned}/{result.score.max} points · {result.score.percent}%
+                  <span className="ml-1 font-normal text-ink-400">(eligible at {result.score.eligibleAt}%)</span>
+                </span>
+              </div>
+              <div className="mt-3 overflow-x-auto">
+                <table className="w-full text-left text-sm">
+                  <thead className="text-xs uppercase tracking-wide text-ink-400">
+                    <tr>
+                      <th className="py-2 pr-3 font-medium">Criterion</th>
+                      <th className="py-2 pr-3 font-medium">Requirement</th>
+                      <th className="py-2 pr-3 font-medium">You</th>
+                      <th className="py-2 text-right font-medium">Points</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-white/60">
+                    {result.criteria.map((c) => (
+                      <tr key={c.key}>
+                        <td className="py-2 pr-3 font-medium text-ink-900">{c.label}</td>
+                        <td className="py-2 pr-3 text-ink-500">{c.requirement}</td>
+                        <td className="py-2 pr-3 text-ink-700">{c.yourStatus}</td>
+                        <td className="py-2 text-right tabular-nums">
+                          <span className={c.status === "gap" ? "text-amber-700" : "text-emerald-700"}>
+                            {c.points}
+                          </span>
+                          <span className="text-ink-400">/{c.maxPoints}</span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <p className="mt-3 text-xs text-ink-400">
+                Requirements: {result.requirements.countryLabel}, {result.requirements.tier} tier
+                {result.requirements.tier === "selective" && " (well-known university, stricter thresholds)"}
+                {!result.requirements.knownCountry && " (destination not in our table, using a cautious international average)"}
+                . Reviewed {result.requirements.reviewed}.
+              </p>
+            </div>
+          )}
 
           {/* Gaps */}
           {result.gaps?.length > 0 && (
@@ -200,7 +274,7 @@ export default function Eligibility() {
           {result.strengths?.length > 0 && (
             <div className="glass-card rounded-2xl p-5 shadow-[var(--shadow-card)]">
               <h3 className="text-sm font-semibold uppercase tracking-wide text-ink-400">
-                💪 Your strengths
+                Your strengths
               </h3>
               <ul className="mt-2 space-y-1.5">
                 {result.strengths.map((s) => (
@@ -214,8 +288,8 @@ export default function Eligibility() {
           )}
 
           <p className="text-xs text-ink-400">
-            AI assessment based on typical published requirements — always confirm on the
-            program&apos;s official admissions page.
+            Verdict and points come from a fixed table of typical published minimums; the written
+            advice is AI-generated. Always confirm on the program&apos;s official admissions page.
           </p>
         </div>
       )}

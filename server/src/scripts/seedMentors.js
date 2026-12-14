@@ -3,6 +3,8 @@
 //
 // Usage, from the server/ folder:
 //   node src/scripts/seedMentors.js [password]
+// Without a password argument, each NEW account gets a random password that is
+// printed to your terminal only. Never commit a password to this file.
 //
 // Idempotent: re-running updates the same accounts (matched by email) rather
 // than creating duplicates.
@@ -16,11 +18,12 @@
 import "dotenv/config";
 import mongoose from "mongoose";
 import dns from "node:dns";
+import { randomBytes } from "node:crypto";
 import User from "../models/User.js";
 
 dns.setServers(["8.8.8.8", "1.1.1.1"]); // same DNS fix as config/db.js
 
-const password = process.argv[2] || "mentor12345";
+const passwordFor = () => process.argv[2] || randomBytes(9).toString("base64url");
 
 // `country` is what the matcher compares against the student's preferred
 // country — an exact field, not a word scraped out of the expertise tags.
@@ -152,8 +155,9 @@ for (const m of MENTORS) {
     console.log(`🔁 Updated  ${m.name} — ${m.university}`);
   } else {
     // password is hashed by the model's pre-save hook
+    const password = passwordFor();
     await User.create({ name: m.name, email: m.email, password, role: "mentor", mentorProfile });
-    console.log(`✅ Created  ${m.name} — ${m.university}`);
+    console.log(`✅ Created  ${m.name} — ${m.university}  (${m.email} / ${password})`);
   }
 }
 
@@ -163,6 +167,5 @@ const approved = await User.countDocuments({
   "mentorProfile.isVisible": true,
 });
 console.log(`\n${approved} approved mentors now visible to students.`);
-console.log(`Shared dev password for the seeded accounts: ${password}`);
 
 await mongoose.disconnect();

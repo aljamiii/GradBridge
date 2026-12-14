@@ -1,0 +1,27 @@
+# Daily scholarship ingestion.
+# Render's free instance sleeps when idle, so the API's in-process cron can't be
+# relied on. GitHub Actions calls the protected endpoint instead; the API answers
+# 202 and runs the audited ingestion (a ScrapeRun record is written every time).
+#
+# Setup (repo → Settings → Secrets and variables → Actions):
+#   secret   GRADBRIDGE_API_URL   e.g. https://gradbridge-0l8a.onrender.com
+#   secret   CRON_SECRET          same value as CRON_SECRET on Render
+name: Daily scholarship ingestion
+
+on:
+  schedule:
+    - cron: "0 0 * * *" # 00:00 UTC = 06:00 Bangladesh time
+  workflow_dispatch: {}
+
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Wake the API (free tier cold start)
+        run: curl --silent --show-error --retry 5 --retry-delay 10 --retry-all-errors --max-time 60 "${{ secrets.GRADBRIDGE_API_URL }}/api/health"
+      - name: Start ingestion
+        run: |
+          curl --fail-with-body --silent --show-error --max-time 60 \
+            -X POST "${{ secrets.GRADBRIDGE_API_URL }}/api/cron/scrape" \
+            -H "x-cron-secret: ${{ secrets.CRON_SECRET }}"

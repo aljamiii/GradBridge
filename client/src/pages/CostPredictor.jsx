@@ -158,9 +158,6 @@ export default function CostPredictor() {
                       ≈ {localMoney(totalLocal, result.exchange.currencyLocal)}
                     </p>
                   )}
-                  {result.totalBDT && (
-                    <p className="mt-1 text-sm text-brand-100">≈ {bdt(result.totalBDT)}</p>
-                  )}
                 </div>
                 {result.cached && (
                   <span className="rounded-full bg-white/15 px-2.5 py-1 text-xs font-medium text-brand-50 backdrop-blur">
@@ -169,6 +166,22 @@ export default function CostPredictor() {
                 )}
               </div>
             </div>
+
+            {/* Where these numbers come from */}
+            <div className="flex flex-wrap items-center gap-2 border-b border-white/60 px-6 py-3 text-xs">
+              <span className="rounded-full bg-amber-50 px-2.5 py-0.5 font-semibold text-amber-700 ring-1 ring-inset ring-amber-600/15">
+                {result.sources?.breakdown === "baseline-table" ? "Baseline table" : "AI estimate"}
+              </span>
+              <span className="rounded-full bg-sky-50 px-2.5 py-0.5 font-semibold text-sky-700 ring-1 ring-inset ring-sky-600/15">
+                Live exchange rate
+              </span>
+              <span className="text-ink-500">{result.sources?.note}</span>
+            </div>
+            {result.assumptions?.length > 0 && (
+              <p className="border-b border-white/60 px-6 py-2.5 text-xs text-ink-500">
+                {result.assumptions.join(" ")}
+              </p>
+            )}
 
             {/* Breakdown with proportion bars */}
             <div className="divide-y divide-white/60">
@@ -264,7 +277,7 @@ export default function CostPredictor() {
               <span>≈ {result.exchange.usdToLocal.toFixed(2)} {result.exchange.currencyLocal}</span>
             )}
             <span>· Rates from {result.exchange.source}</span>
-            <span>· AI estimates are indicative — verify tuition on the university site.</span>
+            <span>· Line items are estimates, not quotes. Verify tuition on the university site.</span>
           </p>
         </div>
       )}
