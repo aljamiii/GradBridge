@@ -93,20 +93,62 @@ export default function SurvivalGuide() {
     map.fitBounds(L.latLngBounds(bounds).pad(0.15), { maxZoom: 15 });
   }, [result]);
 
-  const search = async (e, preset) => {
+  // ---- Search-as-you-type suggestions (typo- and case-tolerant, server side) ----
+  const [suggestions, setSuggestions] = useState([]);
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(-1);
+  const suggestAbort = useRef(null);
+  const skipSuggest = useRef(false); // don't re-open the list after picking
+
+  useEffect(() => {
+    if (skipSuggest.current) { skipSuggest.current = false; return; }
+    const text = q.trim();
+    if (text.length < 2) { setSuggestions([]); return; }
+    const t = setTimeout(() => {
+      suggestAbort.current?.abort();
+      const ctrl = new AbortController();
+      suggestAbort.current = ctrl;
+      api(`/api/survival-guide/suggest?q=${encodeURIComponent(text)}`, { signal: ctrl.signal })
+        .then((d) => { setSuggestions(d.suggestions ?? []); setActive(-1); setOpen(true); })
+        .catch(() => {});
+    }, 250);
+    return () => clearTimeout(t);
+  }, [q]);
+
+  // place: a picked suggestion (has coordinates) or null to search the typed text.
+  const search = async (e, preset, place = null) => {
     e?.preventDefault();
-    const query = (preset ?? q).trim();
+    const query = (place?.label ?? preset ?? q).trim();
     if (!query) return;
+    setOpen(false);
+    suggestAbort.current?.abort();
     setLoading(true);
     setError("");
     try {
-      const data = await api(`/api/survival-guide?q=${encodeURIComponent(query)}`);
+      const coords = place ? `&lat=${place.lat}&lng=${place.lng}` : "";
+      const data = await api(`/api/survival-guide?q=${encodeURIComponent(query)}${coords}`);
       setResult(data);
+      skipSuggest.current = true;
+      setQ(data.query); // show the corrected, properly capitalised name
     } catch (err) {
       setError(err.message);
     } finally {
       setLoading(false);
     }
+  };
+
+  const pick = (s) => {
+    skipSuggest.current = true;
+    setQ(s.label);
+    search(null, null, s);
+  };
+
+  const onKeyDown = (e) => {
+    if (!open || suggestions.length === 0) return;
+    if (e.key === "ArrowDown") { e.preventDefault(); setActive((i) => (i + 1) % suggestions.length); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); setActive((i) => (i <= 0 ? suggestions.length - 1 : i - 1)); }
+    else if (e.key === "Enter" && active >= 0) { e.preventDefault(); pick(suggestions[active]); }
+    else if (e.key === "Escape") setOpen(false);
   };
 
   // Deep link from the Network Map: /survival-guide?q=… auto-runs the search.
@@ -167,15 +209,45 @@ export default function SurvivalGuide() {
         hospitals, and transit — sorted by distance.
       </p>
 
-      <form onSubmit={search} className="mt-5 flex flex-wrap gap-2">
-        <input value={q} onChange={(e) => setQ(e.target.value)} aria-label="University or address to explore"
-          placeholder='University or address (e.g., "University of Toronto, Canada")'
-          className="min-w-64 flex-1 rounded-xl border border-white/70 bg-white/60 backdrop-blur-sm px-3.5 py-2.5 text-ink-900 placeholder-slate-400 transition-colors hover:border-slate-400 focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-500/10" />
+      <form onSubmit={search} className="relative z-[1100] mt-5 flex flex-wrap gap-2">
+        <div className="relative min-w-64 flex-1">
+          <input value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={onKeyDown}
+            onFocus={() => suggestions.length && setOpen(true)}
+            onBlur={() => setTimeout(() => setOpen(false), 150)}
+            role="combobox" aria-expanded={open && suggestions.length > 0} aria-controls="place-suggestions"
+            aria-autocomplete="list" aria-activedescendant={active >= 0 ? `place-sug-${active}` : undefined}
+            aria-label="University or address to explore" autoComplete="off"
+            placeholder='University or address (e.g., "University of Toronto, Canada")'
+            className="w-full rounded-xl border border-white/70 bg-white/60 backdrop-blur-sm px-3.5 py-2.5 text-ink-900 placeholder-slate-400 transition-colors hover:border-slate-400 focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-500/10" />
+          {open && suggestions.length > 0 && (
+            <ul id="place-suggestions" role="listbox"
+              className="absolute left-0 right-0 top-full mt-1.5 overflow-hidden rounded-xl border border-slate-200 bg-white py-1 shadow-lg">
+              {suggestions.map((s, i) => (
+                <li key={`${s.label}-${i}`} id={`place-sug-${i}`} role="option" aria-selected={i === active}
+                  onMouseDown={(e) => { e.preventDefault(); pick(s); }}
+                  onMouseEnter={() => setActive(i)}
+                  className={`flex cursor-pointer items-baseline justify-between gap-3 px-3.5 py-2 text-sm ${i === active ? "bg-brand-50" : ""}`}>
+                  <span>
+                    <span className="font-medium text-ink-900">{s.name}</span>
+                    <span className="text-ink-500">{[s.city, s.country].filter(Boolean).length ? ` · ${[s.city, s.country].filter(Boolean).join(", ")}` : ""}</span>
+                  </span>
+                  {s.source === "campus-list" && <span className="shrink-0 text-xs text-ink-400">main campus</span>}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
         <button type="submit" disabled={loading}
           className="rounded-xl bg-brand-600 px-5 py-2.5 font-semibold text-white shadow-[var(--shadow-brand)] transition-all hover:bg-brand-700 active:scale-[0.98] disabled:opacity-50">
           {loading ? "Searching…" : "Explore"}
         </button>
       </form>
+
+      {loading && (
+        <p className="mt-3 text-sm text-ink-500" role="status">
+          Looking up places near campus… If the map service is busy this can take up to 20 seconds.
+        </p>
+      )}
 
       {favorites.length > 0 && !result && (
         <div className="mt-3 flex flex-wrap gap-2">
@@ -190,6 +262,23 @@ export default function SurvivalGuide() {
 
       {error && (
         <div className="mt-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>
+      )}
+
+      {result?.correctedFrom && (
+        <div className="mt-4 rounded-lg bg-brand-50 px-4 py-3 text-sm text-ink-700">
+          Showing results for <strong>{result.query}</strong>. You typed “{result.correctedFrom}”.
+          {result.alternatives?.length > 0 && (
+            <span className="mt-2 flex flex-wrap items-center gap-2">
+              <span className="text-ink-500">Did you mean:</span>
+              {result.alternatives.slice(0, 3).map((s) => (
+                <button key={s.label} type="button" onClick={() => pick(s)}
+                  className="rounded-full border border-brand-200 bg-white px-3 py-1 text-xs font-medium text-brand-700 hover:bg-brand-50">
+                  {s.label}
+                </button>
+              ))}
+            </span>
+          )}
+        </div>
       )}
 
       {result && nearby.length > 0 && (
@@ -250,6 +339,7 @@ export default function SurvivalGuide() {
         <p className="mt-4 text-xs text-ink-400">
           Data from OpenStreetMap contributors — coverage varies by city; unlisted
           places may exist. Distances are straight-line.
+          {result.source === "nominatim" && " The main map service was busy, so this is a shorter list from a backup search; it fills in fully later."}
         </p>
       )}
     </div>
