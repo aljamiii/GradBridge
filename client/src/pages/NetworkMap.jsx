@@ -162,6 +162,24 @@ function StudentCard({ s, badge, online, onClick, onSayHi }) {
   );
 }
 
+// Where every route on this map starts.
+const DHAKA = [23.8103, 90.4125];
+
+// A gentle arc from Dhaka to a city (quadratic curve bulging north), drawn
+// as a dashed route when a student is selected.
+const arcPoints = (from, to, n = 48) => {
+  const span = Math.hypot(to[0] - from[0], to[1] - from[1]);
+  const ctrl = [(from[0] + to[0]) / 2 + span * 0.18, (from[1] + to[1]) / 2];
+  return Array.from({ length: n + 1 }, (_, i) => {
+    const t = i / n;
+    const u = 1 - t;
+    return [
+      u * u * from[0] + 2 * u * t * ctrl[0] + t * t * to[0],
+      u * u * from[1] + 2 * u * t * ctrl[1] + t * t * to[1],
+    ];
+  });
+};
+
 export default function NetworkMap() {
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -182,6 +200,10 @@ export default function NetworkMap() {
   const markersRef = useRef([]);    // every layer we drew (pins, clusters, lines)
   const markersByIdRef = useRef(new Map()); // student id → their marker
   const probeCircleRef = useRef(null); // the radius-search circle
+  const routeRef = useRef([]);      // Dhaka → selected student route layers
+
+  // The student being looked at, as [lat, lng]: gets a dashed route from Dhaka.
+  const [routeTo, setRouteTo] = useState(null);
 
   // Which city cluster is currently fanned out, as "city|country" (or null).
   const [expandedCity, setExpandedCity] = useState(null);
@@ -270,7 +292,10 @@ export default function NetworkMap() {
       maxZoom: 18,
     }).addTo(map);
     // Radius search: any click on open map becomes a probe point.
-    map.on("click", (e) => setProbe({ lat: e.latlng.lat, lng: e.latlng.lng }));
+    map.on("click", (e) => {
+      setRouteTo(null);
+      setProbe({ lat: e.latlng.lat, lng: e.latlng.lng });
+    });
     mapRef.current = map;
   }, []);
 
@@ -355,7 +380,8 @@ export default function NetworkMap() {
         ),
       })
         .addTo(map)
-        .bindPopup(popupContent(p));
+        .bindPopup(popupContent(p))
+        .on("click", () => setRouteTo([p.lat, p.lng]));
       markersRef.current.push(m);
       markersByIdRef.current.set(String(p.id), m);
     };
@@ -438,6 +464,23 @@ export default function NetworkMap() {
     (probe?.students ?? visible).map((p) => String(p.id))
   );
 
+  // Dashed route from Dhaka to the selected student's city.
+  useEffect(() => {
+    const map = mapRef.current;
+    routeRef.current.forEach((l) => l.remove());
+    routeRef.current = [];
+    if (!map || !routeTo) return;
+    const route = L.polyline(arcPoints(DHAKA, routeTo), {
+      color: "#4f46e5", weight: 1.5, opacity: 0.8, dashArray: "4 6", interactive: false,
+    }).addTo(map);
+    const home = L.circleMarker(DHAKA, {
+      radius: 4, color: "white", weight: 2, fillColor: "#0b1020", fillOpacity: 1, interactive: false,
+    })
+      .addTo(map)
+      .bindTooltip("Dhaka", { permanent: true, direction: "right", offset: [6, 0], className: "map-label" });
+    routeRef.current = [route, home];
+  }, [routeTo]);
+
   // ✈️ Fly-to search: geocode a typed place, fly there, run the radius probe.
   const [placeQ, setPlaceQ] = useState("");
   const [placeErr, setPlaceErr] = useState("");
@@ -449,6 +492,7 @@ export default function NetworkMap() {
     try {
       const d = await api(`/api/users/network-map/geocode?q=${encodeURIComponent(q)}`);
       mapRef.current?.flyTo([d.lat, d.lng], 7, { duration: 1 });
+      setRouteTo(null);
       setProbe({ lat: d.lat, lng: d.lng }); // draws the circle + runs $geoNear
     } catch (err) {
       setPlaceErr(err.message);
@@ -472,6 +516,7 @@ export default function NetworkMap() {
   const focusStudent = (s) => {
     const map = mapRef.current;
     if (!map) return;
+    if (s.lat != null) setRouteTo([s.lat, s.lng]);
     const marker = markersByIdRef.current.get(String(s.id));
     if (marker) {
       map.flyTo(marker.getLatLng(), Math.max(map.getZoom(), 6), { duration: 0.8 });
