@@ -28,7 +28,7 @@ const userOrIpKey = (req) => {
   return `ip:${ipKey(req)}`;
 };
 
-const limiter = (windowMinutes, limit, message, keyGenerator = ipKey) =>
+const limiter = (windowMinutes, limit, message, keyGenerator = ipKey, extra = {}) =>
   rateLimit({
     windowMs: windowMinutes * 60 * 1000,
     limit,
@@ -36,12 +36,18 @@ const limiter = (windowMinutes, limit, message, keyGenerator = ipKey) =>
     standardHeaders: "draft-8",
     legacyHeaders: false,
     message: { success: false, message },
+    ...extra,
   });
 
 // Login / register: per IP + email, plus a per-IP ceiling for a busy room.
+// Only POSTs count: GET /api/auth/me runs on every page load and must never
+// be limited here (it was, and ~10 page loads logged people out).
+const onlyPosts = (req) => req.method !== "POST";
 const authPerAccount = limiter(15, 10, "Too many attempts for this account. Please wait 15 minutes and try again.",
-  (req) => `${ipKey(req)}|${String(req.body?.email ?? "").toLowerCase().slice(0, 120)}`);
-const authPerIp = limiter(15, 200, "Too many login attempts from this network. Please wait a few minutes.");
+  (req) => `${ipKey(req)}|${String(req.body?.email ?? "").toLowerCase().slice(0, 120)}`,
+  { skip: onlyPosts, skipSuccessfulRequests: true }); // only wrong passwords count
+const authPerIp = limiter(15, 200, "Too many login attempts from this network. Please wait a few minutes.", ipKey,
+  { skip: onlyPosts });
 export const authLimiter = [authPerIp, authPerAccount];
 
 export const aiLimiter = limiter(10, 40, "You're sending AI requests very quickly. Please wait a few minutes.", userOrIpKey);

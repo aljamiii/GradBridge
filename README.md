@@ -28,10 +28,10 @@ Every number a student is judged by is computed by code with visible weights. Th
 ```mermaid
 flowchart LR
   subgraph Client["React 19 + Vite (Vercel)"]
-    UI[30 pages · Tailwind v4 design system]
+    UI[31 pages · Tailwind v4 design system]
   end
   subgraph API["Node / Express 5 (Render)"]
-    R[REST · 68 endpoints] --> S[Services]
+    R[REST · 73 endpoints] --> S[Services]
     WS[Socket.io: chat, presence,<br/>notifications, agent progress]
     MCP[MCP server<br/>stdio + Streamable HTTP]
     S --> T[Tool layer<br/>agentTools.js]
@@ -39,7 +39,7 @@ flowchart LR
     AG[Decision agent<br/>Gemini function calling] --> T
   end
   subgraph Data["MongoDB Atlas"]
-    D[(Documents · 12 models)]
+    D[(Documents · 14 models)]
     V[(Vector index · 768-d)]
     G[(2dsphere geo index)]
   end
@@ -59,11 +59,14 @@ flowchart LR
 ## Features
 
 - **Country Decision Report:** an agent compares up to 3 countries, or picks them for you, with live progress over Socket.io and print-to-PDF.
+  - **Family link in Bangla:** a read-only page for parents (no login) with the ranking, estimated costs in লাখ টাকা and questions to discuss. The rules' numbers are copied as they are; AI only writes the Bangla explanation, and the page still works without it. It shows the student's first name only, and the student can turn the link off.
+  - **Talk to someone there:** for each country, Bangladeshis already studying there (opt-in map users, same field first) and verified mentors, with one-click chat and an editable first message.
 - **Eligibility & Gap Analyzer:** a rule-scored verdict with a per-criterion points table, plus AI advice for each gap.
 - **Destination Advisor (RAG):** a curated corpus (climate, safety, living & work, halal community) across 6 cities, with Atlas Vector Search, an in-memory cosine fallback, query rewriting from the last 3 turns, and live weather.
 - **Cost Predictor and Financial Risk Planner:** costs in BDT at live exchange rates, shortfall risk and a monthly savings plan.
 - **Scholarships:** a daily audited ingestion pipeline (Cheerio → Gemini JSON → fingerprint dedup → human review queue → `ScrapeRun` audit record).
 - **Jobs & PR:** live Adzuna job data, plus simplified Canada CRS and Australia 189 points calculators.
+- **Housing & Survival Guide:** mosques, halal food, hospitals and transit near any campus. Search-as-you-type suggestions tolerate typos and capital letters ("univercity of toronot" finds the University of Toronto). OpenStreetMap Overpass with a Nominatim fallback when it is overloaded, and results cached in MongoDB.
 - **People layer:** a geospatial map of Bangladeshis abroad (opt-in, `$geoNear`), verified mentors with rule-based matching, bookings and ratings, real-time chat, connections and notifications.
 - **Community:** a forum with votes and search, and an insights dashboard (7 aggregation pipelines in parallel).
 - **Supervisor Email Composer:** a rule-based mail merge, so students can defend every sentence they send.
@@ -111,7 +114,7 @@ GradBridge exposes its data to any AI assistant through a **read-only** MCP serv
 cd server
 cp .env.example .env        # fill MONGO_URI, GEMINI_API_KEY, JWT_SECRET (all free)
 npm install
-npm run dev                 # http://localhost:5000
+npm run dev                 # http://localhost:1384
 
 # Client
 cd client
@@ -133,12 +136,12 @@ Useful scripts in `server/src/scripts/`: `seedKnowledge.js` (embeds the corpus),
   - `scrape.yml` runs the daily audited ingestion.
   - `keep-warm.yml` is turned on with the repo variable `KEEP_WARM=true` before demos.
   - Both need the secrets `GRADBRIDGE_API_URL` and `CRON_SECRET`.
-- **Hardening:** CORS allow-list (`config/cors.js`). Rate limits per account on AI and reports, per account + IP on login, per IP on MCP (`middleware/rateLimits.js`). Unexpected errors return a plain message, never internal details. Gemini calls have a timeout, model fallback and a cooldown.
+- **Hardening:** CORS allow-list (`config/cors.js`). Security headers on the API and the Vercel site. Rate limits per account on AI and reports, failed logins per account + IP, per IP on MCP and public links (`middleware/rateLimits.js`). Unexpected errors return a plain message, never internal details; an exhausted AI quota returns a clear 503. Gemini calls have a timeout, model fallback and a cooldown.
 
 ## Repository map
 
 ```
-client/src/pages/          30 pages (DecisionReport, Eligibility, NetworkMap, …)
+client/src/pages/          31 pages (DecisionReport, FamilyReport, Eligibility, NetworkMap, …)
 client/src/components/     AppShell, design-system primitives (ui.jsx), Icon set
 server/src/services/       gemini, decisionAgent, agentTools, eligibilityRules, costEstimate,
                            knowledge, scraper, scrapeJob, adzuna, prPoints, weather, notify, …

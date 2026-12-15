@@ -186,7 +186,7 @@ Effect: unticking false boxes lowers the **auto pre-judgment score** by roughly 
 4. **Data access through MCP (later):** a rate-limited, read-only MCP endpoint lets counselling services and AI assistants query verified scholarship and requirement data. Free tier now; paid higher limits later.
 5. **Explicitly not doing:** per-placement commissions. This is the trust differentiator against consultancies.
 
-**Validation (be honest):** deployed and live, with 68 REST endpoints, an MCP endpoint, a daily audited ingestion pipeline and synthetic demo data. Real-user validation comes from the P4 survey and usage analytics. Quote only numbers you have actually collected.
+**Validation (be honest):** deployed and live, with 73 REST endpoints, an MCP endpoint, a daily audited ingestion pipeline and synthetic demo data. Real-user validation comes from the P4 survey and usage analytics. Quote only numbers you have actually collected.
 
 **Impact KPIs to report:**
 - % of users whose top-ranked country in the Decision Report differs from the country they started with.
@@ -211,13 +211,13 @@ Fields not listed here are accurate. They can stay as they are once the checkbox
 >
 > Around it sit focused tools. A retrieval-augmented Destination Advisor answers from MongoDB Atlas Vector Search with live weather. An Eligibility & Gap Analyzer scores a profile with a transparent rule engine before Gemini explains each gap. A Cost Predictor gives a first-year budget in taka, labelled as an estimate with its assumptions. Career tools add live job data and permanent-residency points. A daily, audited pipeline scrapes scholarships, parses them at temperature 0 against a forced schema, removes duplicates and sends uncertain matches to human review.
 >
-> The people layer is the NRB layer: a map of Bangladeshi students already abroad, verified mentors with bookings, and real-time chat.
+> The people layer is the NRB layer: a map of Bangladeshi students already abroad, verified mentors with bookings, and real-time chat. Each Decision Report names who to talk to in every country it compares, and can be shared with parents as a read-only page in Bangla.
 >
 > Our rule is that AI retrieves and explains, and rules decide. The same grounded tools are exposed through an MCP server, so any AI assistant can query them. React 19, Express 5, MongoDB Atlas (vector + geo), Socket.io and Gemini; deployed and live.
 
 ### Story → Problem Statement
 Keep your current text (it is strong). Append this paragraph:
-> The scale is national. Tens of thousands of Bangladeshi students go abroad every year (UNESCO counts 50,000+ enrolled abroad), and the same gap exists across South Asia. Yet the only free help is Facebook groups, and the paid help is commission-driven. Meanwhile the knowledge that would fix this already exists in the heads of Bangladeshis who have made the move. Nobody has connected them to the next cohort in a structured, trustworthy way.
+> The scale is national. Tens of thousands of Bangladeshi students go abroad every year (UNESCO counts 50,000+ enrolled abroad), and the same gap exists across South Asia. Yet most free help is Facebook groups and search portals that list options without judging fit, and the paid help is commission-driven. Meanwhile the knowledge that would fix this already exists in the heads of Bangladeshis who have made the move, and the decision is usually made with parents who read Bangla more comfortably than English. GradBridge connects both: each report shows real Bangladeshis already in each country, and a Bangla version can be shared with the family.
 
 ### Story → Solution Description
 Keep your current text, with these four edits:

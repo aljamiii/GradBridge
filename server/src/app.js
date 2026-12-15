@@ -31,6 +31,18 @@ import { createMcpServer } from "./mcp/gradbridgeMcp.js";
 const app = express();
 
 // --- Global middleware ---
+app.disable("x-powered-by"); // don't advertise the framework
+// Basic security headers (what helmet would set for a JSON API).
+app.use((req, res, next) => {
+  res.set({
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "no-referrer",
+    "Cross-Origin-Opener-Policy": "same-origin",
+  });
+  if (req.secure) res.set("Strict-Transport-Security", "max-age=15552000; includeSubDomains");
+  next();
+});
 app.set("trust proxy", 1);  // Render terminates TLS in front of us — needed for per-IP rate limits
 app.use(cors({ origin: corsOrigin })); // production frontend + localhost only (config/cors.js)
 app.use(express.json({ limit: "100kb" })); // parse JSON request bodies into req.body

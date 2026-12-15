@@ -21,6 +21,19 @@ const errorHandler = (err, req, res, next) => {
   if (err.type === "entity.too.large") {
     return res.status(413).json({ success: false, message: "That request is too large." });
   }
+  if (err.type === "entity.parse.failed") {
+    return res.status(400).json({ success: false, message: "The request body is not valid JSON." });
+  }
+  // Gemini free tier out of quota / overloaded, or an upstream timeout: this
+  // is temporary and not the user's fault, so say so (503), not "went wrong".
+  const upstream = err.status ?? err.code;
+  if (
+    upstream === 429 || upstream === 503 ||
+    err.name === "AbortError" || err.name === "TimeoutError" ||
+    /RESOURCE_EXHAUSTED|UNAVAILABLE|overloaded|quota/i.test(String(err.message ?? ""))
+  ) {
+    return res.status(503).json({ success: false, message: "The free AI service is busy right now. Please try again in a minute." });
+  }
   res.status(500).json({ success: false, message: "Something went wrong on our side. Please try again in a minute." });
 };
 

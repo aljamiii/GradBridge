@@ -7,7 +7,7 @@ import connectDB from "./src/config/db.js";
 import { initSocket } from "./src/socket.js";
 import { startScheduler } from "./src/config/scheduler.js";
 
-const PORT = process.env.PORT || 5000;
+const PORT = process.env.PORT || 1384; // matches the Vite dev proxy (5000 clashes with macOS AirPlay)
 
 await connectDB();
 startScheduler();

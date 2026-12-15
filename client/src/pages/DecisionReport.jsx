@@ -282,7 +282,7 @@ export default function DecisionReport() {
             )}
           </Card>
 
-          <FamilyShare report={report} />
+          <FamilyShare key={report.id ?? report.generatedAt} report={report} />
 
           {/* Ranking + weights */}
           <div className="grid gap-6 xl:grid-cols-[1fr_280px]">

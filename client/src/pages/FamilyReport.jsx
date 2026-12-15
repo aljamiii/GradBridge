@@ -29,8 +29,12 @@ export default function FamilyReport() {
     meta.name = "robots";
     meta.content = "noindex, nofollow";
     document.head.appendChild(meta);
+    const previousTitle = document.title;
     document.title = "পরিবারের জন্য রিপোর্ট · GradBridge";
-    return () => meta.remove();
+    return () => {
+      meta.remove();
+      document.title = previousTitle;
+    };
   }, []);
 
   useEffect(() => {
