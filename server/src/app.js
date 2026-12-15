@@ -20,10 +20,11 @@ import toolsRoutes from "./routes/tools.routes.js";
 import scholarshipRoutes from "./routes/scholarship.routes.js";
 import successPathRoutes from "./routes/successPath.routes.js";
 import reportRoutes from "./routes/report.routes.js";
+import publicRoutes from "./routes/public.routes.js";
 import cronRoutes from "./routes/cron.routes.js";
 import errorHandler from "./middleware/errorHandler.js";
 import { corsOrigin } from "./config/cors.js";
-import { authLimiter, aiLimiter, reportLimiter, mcpLimiter, cronLimiter } from "./middleware/rateLimits.js";
+import { authLimiter, aiLimiter, mcpLimiter, cronLimiter, publicLimiter } from "./middleware/rateLimits.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { createMcpServer } from "./mcp/gradbridgeMcp.js";
 
@@ -66,7 +67,8 @@ app.use("/api/forum", forumRoutes);
 app.use("/api/tools", toolsRoutes);
 app.use("/api/scholarships", scholarshipRoutes);
 app.use("/api/success-path", successPathRoutes);
-app.use("/api/reports", reportLimiter, reportRoutes);
+app.use("/api/reports", reportRoutes); // the expensive POST /decision is limited inside
+app.use("/api/public", publicLimiter, publicRoutes); // shared family reports, no login
 app.use("/api/cron", cronLimiter, cronRoutes); // shared-secret jobs (GitHub Actions)
 
 // --- MCP (Model Context Protocol) over Streamable HTTP ---

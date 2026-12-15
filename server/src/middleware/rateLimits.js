@@ -48,3 +48,4 @@ export const aiLimiter = limiter(10, 40, "You're sending AI requests very quickl
 export const reportLimiter = limiter(10, 8, "Too many reports in a short time. Please wait a few minutes.", userOrIpKey);
 export const mcpLimiter = limiter(10, 60, "MCP rate limit reached. Please slow down.");
 export const cronLimiter = limiter(15, 20, "Too many requests.");
+export const publicLimiter = limiter(10, 60, "Too many requests. Please wait a few minutes.");

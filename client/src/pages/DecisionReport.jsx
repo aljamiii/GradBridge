@@ -2,7 +2,7 @@
 // them) using GradBridge's own tools, then rules rank them and AI explains.
 // Progress streams in live over Socket.io while the agent works.
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { api } from "../lib/api";
 import { getSocket } from "../lib/socket";
 import { useAuth } from "../context/AuthContext";
@@ -282,6 +282,8 @@ export default function DecisionReport() {
             )}
           </Card>
 
+          <FamilyShare report={report} />
+
           {/* Ranking + weights */}
           <div className="grid gap-6 xl:grid-cols-[1fr_280px]">
             <Card className="overflow-x-auto">
@@ -510,6 +512,8 @@ export default function DecisionReport() {
                     </div>
                   </details>
                 )}
+
+                <PeopleThere country={r.country} field={report.input?.field} degree={report.input?.degreeLevel} />
               </Card>
             );
           })}
@@ -561,6 +565,161 @@ export default function DecisionReport() {
         </div>
       )}
     </Page>
+  );
+}
+
+// ---------- Share with family (Bangla) ----------
+// Creates a read-only link to a Bangla version for parents. Rules' numbers
+// are copied as they are; AI only writes the explanation around them.
+function FamilyShare({ report }) {
+  const [state, setState] = useState({ busy: false, path: null, error: "", copied: false });
+  const url = state.path ? `${window.location.origin}${state.path}` : "";
+
+  const share = async () => {
+    setState((s) => ({ ...s, busy: true, error: "" }));
+    try {
+      const d = await api(`/api/reports/${report.id}/share`, { method: "POST" });
+      setState({ busy: false, path: d.path, error: "", copied: false });
+    } catch (err) {
+      setState((s) => ({ ...s, busy: false, error: err.message }));
+    }
+  };
+  const stop = async () => {
+    setState((s) => ({ ...s, busy: true }));
+    try {
+      await api(`/api/reports/${report.id}/share`, { method: "DELETE" });
+      setState({ busy: false, path: null, error: "", copied: false });
+    } catch (err) {
+      setState((s) => ({ ...s, busy: false, error: err.message }));
+    }
+  };
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(url);
+      setState((s) => ({ ...s, copied: true }));
+    } catch { /* the link is visible to copy by hand */ }
+  };
+
+  if (!report.id) return null; // report wasn't saved (database busy)
+
+  return (
+    <Card className="print:hidden">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="max-w-xl">
+          <h3 className="font-semibold text-ink-900">Share with your family, in Bangla</h3>
+          <p className="mt-1 text-sm text-ink-500">
+            A simple read-only page for parents: the ranking, estimated costs in লাখ টাকা, and what to discuss together.
+            It shows your first name only. No email, CGPA or test scores. You can turn the link off any time.
+          </p>
+        </div>
+        {!state.path && (
+          <Button onClick={share} loading={state.busy}>
+            <Icon name="users" className="h-4 w-4" /> Create family link
+          </Button>
+        )}
+      </div>
+      {state.path && (
+        <div className="mt-4 flex flex-wrap items-center gap-2">
+          <code className="min-w-0 flex-1 truncate rounded-lg bg-white/70 px-3 py-2 text-sm text-ink-700">{url}</code>
+          <Button variant="secondary" onClick={copy}>{state.copied ? "Copied" : "Copy link"}</Button>
+          <Button variant="secondary" href={`https://wa.me/?text=${encodeURIComponent(`আমার বিদেশে পড়াশোনার পরিকল্পনা: ${url}`)}`} target="_blank" rel="noreferrer">
+            WhatsApp
+          </Button>
+          <Button variant="secondary" href={url} target="_blank" rel="noreferrer">Open</Button>
+          <button type="button" onClick={stop} disabled={state.busy} className="text-sm font-medium text-red-600 hover:underline">
+            Turn off link
+          </button>
+        </div>
+      )}
+      {state.error && <Alert tone="error" className="mt-3">{state.error}</Alert>}
+    </Card>
+  );
+}
+
+// ---------- Talk to someone there ----------
+// Real Bangladeshis already in this country who chose to be reachable
+// (Network Map opt-in, or approved mentors). One click opens a chat with a
+// suggested first message the student can edit before sending.
+const HELP_LABEL = { visa: "visa", housing: "housing", funding: "funding", "part-time jobs": "part-time jobs", admissions: "admissions", "settling in": "settling in" };
+
+function PeopleThere({ country, field, degree }) {
+  const navigate = useNavigate();
+  const [data, setData] = useState(null);
+  const [opening, setOpening] = useState(null);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let alive = true;
+    api(`/api/reports/people?country=${encodeURIComponent(country)}&field=${encodeURIComponent(field ?? "")}`)
+      .then((d) => alive && setData(d))
+      .catch(() => alive && setData({ students: [], mentors: [], totalStudents: 0 }));
+    return () => { alive = false; };
+  }, [country, field]);
+
+  const sayHi = async (person, isMentor) => {
+    setOpening(person.id);
+    setError("");
+    try {
+      const d = await api("/api/chat/start", { method: "POST", body: { userId: person.id } });
+      const first = String(person.name).split(" ")[0];
+      const draft = isMentor
+        ? `Assalamu alaikum ${first}! I'm planning a ${degree ?? "Masters"}${field ? ` in ${field}` : ""} and ${country} is on my shortlist. Could I ask you a few questions about ${person.university ?? "studying there"}?`
+        : `Assalamu alaikum ${first}! I'm from Bangladesh too, planning a ${degree ?? "Masters"}${field ? ` in ${field}` : ""}. ${country} is on my shortlist. How has life at ${person.university ?? "your university"} been so far?`;
+      navigate(`/chat?c=${d.conversationId}&draft=${encodeURIComponent(draft)}`);
+    } catch (err) {
+      setError(err.message);
+      setOpening(null);
+    }
+  };
+
+  if (!data) return null;
+  const people = [
+    ...data.students.map((p) => ({ ...p, isMentor: false })),
+    ...data.mentors.map((p) => ({ ...p, isMentor: true })),
+  ];
+
+  return (
+    <div className="mt-4 rounded-xl border border-brand-100 bg-brand-50/40 p-3.5 print:hidden">
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+        <p className="text-sm font-semibold text-ink-900">Talk to someone in {country}</p>
+        {data.totalStudents > 3 && (
+          <Link to="/network-map" className="text-xs font-medium text-brand-600 hover:underline">
+            See all {data.totalStudents} on the map
+          </Link>
+        )}
+      </div>
+      {people.length === 0 ? (
+        <p className="text-sm text-ink-500">
+          No one there has joined GradBridge yet. <Link to="/forum" className="font-medium text-brand-600 hover:underline">Ask in the forum</Link> instead.
+        </p>
+      ) : (
+        <ul className="grid gap-2 md:grid-cols-2">
+          {people.map((p) => (
+            <li key={p.id} className="flex items-center justify-between gap-3 rounded-lg bg-white/70 px-3 py-2">
+              <div className="min-w-0">
+                <p className="truncate text-sm font-medium text-ink-900">
+                  {p.name}{" "}
+                  {p.isMentor ? <Badge tone="brand">verified mentor</Badge> : p.sameField && <Badge tone="green">your field</Badge>}
+                </p>
+                <p className="truncate text-xs text-ink-500">
+                  {[p.isMentor ? null : p.subject, p.university, p.city].filter(Boolean).join(" · ")}
+                </p>
+                {!p.isMentor && p.helpWith?.length > 0 && (
+                  <p className="truncate text-xs text-ink-400">Can help with {p.helpWith.map((h) => HELP_LABEL[h] ?? h).join(", ")}</p>
+                )}
+                {p.isMentor && p.expertise?.length > 0 && (
+                  <p className="truncate text-xs text-ink-400">{p.expertise.join(", ")}</p>
+                )}
+              </div>
+              <Button size="sm" variant="secondary" loading={opening === p.id} onClick={() => sayHi(p, p.isMentor)} className="shrink-0 whitespace-nowrap">
+                <Icon name="message" className="h-4 w-4" /> Say hi
+              </Button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {error && <p className="mt-2 text-xs text-red-600">{error}</p>}
+    </div>
   );
 }
 

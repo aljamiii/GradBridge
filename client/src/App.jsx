@@ -28,6 +28,7 @@ const Universities = lazy(() => import("./pages/Universities"));
 const CostPredictor = lazy(() => import("./pages/CostPredictor"));
 const Eligibility = lazy(() => import("./pages/Eligibility"));
 const DecisionReport = lazy(() => import("./pages/DecisionReport"));
+const FamilyReport = lazy(() => import("./pages/FamilyReport"));
 const DestinationAdvisor = lazy(() => import("./pages/DestinationAdvisor"));
 const Mentors = lazy(() => import("./pages/Mentors"));
 const Bookings = lazy(() => import("./pages/Bookings"));
@@ -107,6 +108,8 @@ export default function App() {
         {/* auth — full-bleed split screen, no chrome */}
         <Route path="/login" element={<div className="bg-app flex min-h-screen"><Login /></div>} />
         <Route path="/register" element={<div className="bg-app flex min-h-screen"><Register /></div>} />
+        {/* Shared family report: public, no login (link made by the student) */}
+        <Route path="/r/:token" element={<div className="bg-app min-h-screen"><FamilyReport /></div>} />
 
         {/* application */}
         <Route element={<AppLayout />}>

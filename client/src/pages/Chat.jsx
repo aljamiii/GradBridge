@@ -113,6 +113,17 @@ export default function Chat() {
   const typingRef = useRef(false);   // what we last told the server
   const typingTimer = useRef(null);  // idle countdown → "stopped typing"
 
+  // A page that opened this thread can suggest a first message (?draft=…),
+  // e.g. the Decision Report's "Say hi". It is only pre-filled, never sent.
+  useEffect(() => {
+    const suggested = params.get("draft");
+    if (!suggested) return;
+    setDraft(suggested.slice(0, 500));
+    const next = new URLSearchParams(params);
+    next.delete("draft");
+    setParams(next, { replace: true });
+  }, [params, setParams]);
+
   const loadInbox = useCallback(() => {
     api("/api/chat").then((d) => setConversations(d.conversations)).catch(() => {});
   }, []);
