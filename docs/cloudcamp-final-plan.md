@@ -70,7 +70,7 @@ Verified true as of this build:
 | REST endpoints | 68, plus the `/mcp` endpoint |
 | Pages | 30 |
 | Lines of source | ~19,500 |
-| Default model | `gemini-3.6-flash`, with `gemini-2.5-flash` as fallback |
+| Default model | `gemini-3.6-flash`, with `gemini-2.5-flash` as fallback and `gemini-3.5-flash-lite` as last resort |
 | Embeddings | `gemini-embedding-001` at 768 dimensions |
 | Knowledge chunks | 24 (6 cities × 4 topics) |
 | Alumni CSV | 50 rows (illustrative sample data) |
@@ -254,7 +254,7 @@ Before pasting the credential note, check "no verification": register once on th
 
 ### AI-Native → How & why did you use these LLMs?
 > In production, one model family: Gemini. All calls go through one shared wrapper (server/src/services/gemini.js):
-> - gemini-3.6-flash by default, with automatic fallback to gemini-2.5-flash, a 25-second timeout and a short cooldown when a model is overloaded;
+> - gemini-3.6-flash by default, with automatic fallback to gemini-2.5-flash and then gemini-3.5-flash-lite, a 25-second timeout and a short cooldown when a model is overloaded;
 > - gemini-embedding-001 at 768 dimensions for retrieval.
 >
 > Flash is enough because the model never produces a verdict. It plans tool calls in the Decision Report agent, synthesises retrieved text, explains rule-engine output and extracts structure from scraped pages at temperature 0 against forced JSON schemas. During development we used Claude (Claude Code) as a coding and review assistant, including for live QA of the deployed site.

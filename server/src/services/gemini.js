@@ -10,6 +10,10 @@ const MODEL = process.env.GEMINI_MODEL || "gemini-3.6-flash";
 // too slow. Free-tier capacity varies by model, so a second model keeps every
 // AI feature working during demand spikes. Set to "none" to disable.
 const FALLBACK_MODEL = process.env.GEMINI_FALLBACK_MODEL || "gemini-2.5-flash";
+// Last resort: a "lite" model with its own, larger free quota. Answers are a
+// little plainer, but the feature keeps working when both models above are
+// out of quota or overloaded. Set to "none" to disable.
+const LAST_RESORT_MODEL = process.env.GEMINI_LAST_RESORT_MODEL || "gemini-3.5-flash-lite";
 // An overloaded model can take a minute just to say 503 — give up sooner.
 const CALL_TIMEOUT_MS = Number(process.env.GEMINI_TIMEOUT_MS) || 25_000;
 
@@ -32,7 +36,7 @@ const COOLDOWN_MS = 2 * 60 * 1000;
 const coolingUntil = new Map(); // model → timestamp
 
 const models = () => {
-  const all = [MODEL, FALLBACK_MODEL].filter((m, i, list) => m && m !== "none" && list.indexOf(m) === i);
+  const all = [MODEL, FALLBACK_MODEL, LAST_RESORT_MODEL].filter((m, i, list) => m && m !== "none" && list.indexOf(m) === i);
   const ready = all.filter((m) => (coolingUntil.get(m) ?? 0) < Date.now());
   return ready.length ? ready : all; // everything cooling → try them all anyway
 };
