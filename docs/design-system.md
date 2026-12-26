@@ -145,11 +145,11 @@ Three, chosen by route in `App.jsx`:
 
 1. **`MarketingLayout`** — `/` only. `MarketingNav` + page, dark footer inside the page.
 2. **Auth (bare)** — `/login`, `/register`. Full-bleed; `AuthLayout` splits form / brand panel.
-3. **`AppLayout`** — everything behind auth. `AppShell` renders a fixed 256px
-   sidebar (grouped nav, active accent bar, account block) plus a sticky topbar.
+3. **`AppLayout`** — everything behind auth. `AppShell` renders a fixed 284px
+   sidebar (a 72px midnight rail of areas + a light panel listing the chosen area's pages, `rail-*` / `panel-*` tokens) plus a sticky topbar.
    Below `lg` the sidebar becomes a drawer with a scrim.
 
-Sidebar navigation is data, not markup — edit the `NAV` object in `AppShell.jsx`.
+Sidebar navigation is data, not markup — edit `AREAS` (per role) and `INBOX` in `AppShell.jsx`.
 
 ---
 

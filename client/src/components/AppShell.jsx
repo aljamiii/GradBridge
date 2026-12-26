@@ -13,215 +13,231 @@ import { Avatar, cx } from "./ui";
 
 /* ------------------------------------------------------------- nav config */
 
-const NAV = {
+// Each area is one button on the rail; its items fill the panel beside it.
+// `short` is the rail label, `title` heads the panel. For students the titles
+// are the questions a family asks, in the order they usually come up.
+const HOME = {
+  short: "Home", icon: "home", title: "Home",
+  items: [
+    { to: "/dashboard", label: "Dashboard", hint: "Where you stand today" },
+    { to: "/profile", label: "Your profile", hint: "What every tool reads" },
+  ],
+};
+
+const AREAS = {
   student: [
+    HOME,
     {
-      label: "Overview",
-      items: [{ to: "/dashboard", icon: "home", label: "Dashboard" }],
-    },
-    {
-      label: "Discover",
+      short: "Decide", icon: "compass", title: "Where should I go?",
       items: [
-        { to: "/universities", icon: "graduation", label: "Universities" },
-        { to: "/scholarships", icon: "gift", label: "Scholarships" },
-        { to: "/network-map", icon: "map", label: "Network Map" },
-        { to: "/mentors", icon: "users", label: "Find a Mentor" },
-        { to: "/success-path", icon: "trendingUp", label: "Success Paths" },
+        { to: "/decision-report", label: "Decision Report", hint: "Compare up to 3 countries" },
+        { to: "/destination-advisor", label: "Destination Advisor", hint: "Ask about life in a city" },
+        { to: "/compatibility", label: "Compatibility", hint: "How well a country suits you" },
+        { to: "/success-path", label: "Success Paths", hint: "Outcomes for similar profiles" },
       ],
     },
     {
-      label: "Planning tools",
+      short: "Get in", icon: "graduation", title: "Can I get in?",
       items: [
-        { to: "/decision-report", icon: "sparkles", label: "Decision Report" },
-        { to: "/cost-predictor", icon: "wallet", label: "Cost Predictor" },
-        { to: "/eligibility", icon: "target", label: "Eligibility Check" },
-        { to: "/compatibility", icon: "puzzle", label: "Compatibility" },
-        { to: "/financial-risk", icon: "trendingDown", label: "Risk & Savings" },
-        { to: "/visa-checklist", icon: "passport", label: "Visa Checklist" },
-        { to: "/job-pr", icon: "briefcase", label: "Jobs & PR Points" },
+        { to: "/eligibility", label: "Eligibility Check", hint: "See and close your gaps" },
+        { to: "/universities", label: "Universities", hint: "Search and shortlist" },
+        { to: "/email-composer", label: "Email Composer", hint: "Write to a supervisor" },
       ],
     },
     {
-      label: "Outreach",
-      items: [{ to: "/email-composer", icon: "message", label: "Email Composer" }],
-    },
-    {
-      label: "Guidance",
+      short: "Afford", icon: "wallet", title: "Can we afford it?",
       items: [
-        { to: "/destination-advisor", icon: "globe", label: "Destination Advisor" },
-        { to: "/survival-guide", icon: "compass", label: "Survival Guide" },
+        { to: "/cost-predictor", label: "Cost Predictor", hint: "First-year budget in taka" },
+        { to: "/scholarships", label: "Scholarships", hint: "Refreshed every day" },
+        { to: "/financial-risk", label: "Risk & Savings", hint: "Shortfall and monthly plan" },
       ],
     },
     {
-      label: "Community",
+      short: "Move", icon: "passport", title: "Am I ready to move?",
       items: [
-        { to: "/forum", icon: "message", label: "Forum" },
-        { to: "/forum/insights", icon: "chart", label: "Insights" },
+        { to: "/visa-checklist", label: "Visa Checklist", hint: "Documents to collect" },
+        { to: "/survival-guide", label: "Survival Guide", hint: "Halal food, mosques, transit" },
+        { to: "/job-pr", label: "Jobs & PR Points", hint: "Working and staying on" },
+      ],
+    },
+    {
+      short: "Ask", icon: "users", title: "Who can I ask?",
+      items: [
+        { to: "/mentors", label: "Find a Mentor", hint: "Verified and matched to you" },
+        { to: "/network-map", label: "Network Map", hint: "Bangladeshis already abroad" },
+        { to: "/forum", label: "Forum", hint: "Ask the community" },
+        { to: "/forum/insights", label: "Forum Insights", hint: "What people talk about" },
       ],
     },
   ],
   mentor: [
+    HOME,
     {
-      label: "Overview",
-      items: [{ to: "/dashboard", icon: "home", label: "Dashboard" }],
-    },
-    {
-      label: "Mentoring",
+      short: "Forum", icon: "users", title: "Community",
       items: [
-        { to: "/bookings", icon: "calendar", label: "Session requests" },
-        { to: "/chat", icon: "message", label: "Messages", badge: "unread" },
-        { to: "/connections", icon: "users", label: "My Network", badge: "requests" },
-      ],
-    },
-    {
-      label: "Community",
-      items: [
-        { to: "/forum", icon: "message", label: "Forum" },
-        { to: "/forum/insights", icon: "chart", label: "Insights" },
-        { to: "/scholarships", icon: "gift", label: "Scholarships" },
-        { to: "/success-path", icon: "trendingUp", label: "Success Paths" },
+        { to: "/forum", label: "Forum", hint: "Answer open questions" },
+        { to: "/forum/insights", label: "Forum Insights", hint: "What people talk about" },
+        { to: "/scholarships", label: "Scholarships", hint: "Refreshed every day" },
+        { to: "/success-path", label: "Success Paths", hint: "Outcomes for similar profiles" },
       ],
     },
   ],
   admin: [
+    HOME,
     {
-      label: "Overview",
-      items: [{ to: "/dashboard", icon: "home", label: "Dashboard" }],
-    },
-    {
-      label: "Moderation",
+      short: "Review", icon: "shield", title: "Waiting for review",
       items: [
-        { to: "/admin/mentors", icon: "shield", label: "Mentor applications" },
-        { to: "/admin/scholarships", icon: "gift", label: "Scholarship review" },
+        { to: "/admin/mentors", label: "Mentor applications", hint: "Approve or reject" },
+        { to: "/admin/scholarships", label: "Scholarship review", hint: "Check collected entries" },
       ],
     },
     {
-      label: "Scholarship Aggregator",
+      short: "Collect", icon: "chart", title: "Scholarship aggregator",
       items: [
-        {
-          to: "/admin/aggregator",
-          icon: "chart",
-          label: "Aggregator Dashboard",
-        },
-        {
-          to: "/admin/aggregator/duplicates",
-          icon: "puzzle",
-          label: "Resolve Duplicates",
-        },
+        { to: "/admin/aggregator", label: "Aggregator Dashboard", hint: "Runs and totals" },
+        { to: "/admin/aggregator/duplicates", label: "Resolve Duplicates", hint: "Merge, keep or delete" },
       ],
     },
   ],
 };
 
-// Shown pinned at the bottom of the sidebar for students & mentors.
-const PERSONAL = [
-  { to: "/connections", icon: "users", label: "My Network", badge: "requests" },
-  { to: "/bookings", icon: "calendar", label: "My Sessions" },
-  { to: "/chat", icon: "message", label: "Chat", badge: "unread" },
-];
+// Sits at the foot of the rail for students and mentors, and carries counts.
+const INBOX = {
+  short: "Inbox", icon: "message", title: "Inbox", foot: true,
+  items: [
+    { to: "/chat", label: "Messages", hint: "Your conversations", badge: "unread" },
+    { to: "/bookings", label: "Sessions", hint: "Mentoring calls" },
+    { to: "/connections", label: "My Network", hint: "Connections and requests", badge: "requests" },
+  ],
+};
 
 /* -------------------------------------------------------------- sidebar */
 
-function SidebarLink({ item, unread, requests, onNavigate }) {
-  const count = item.badge === "unread" ? unread : item.badge === "requests" ? requests : 0;
+function Count({ value, className }) {
+  if (!value) return null;
   return (
-    <NavLink
-      to={item.to}
-      end
-      onClick={onNavigate}
+    <span className={cx("rounded-full bg-red-600 px-1.5 text-[11px] font-semibold leading-[18px] text-white", className)}>
+      {value > 9 ? "9+" : value}
+    </span>
+  );
+}
+
+function RailButton({ area, selected, current, count, onSelect }) {
+  return (
+    <button type="button" onClick={onSelect} aria-pressed={selected} aria-controls="nav-panel"
+      className={cx(
+        "relative flex w-full flex-col items-center gap-1 rounded-lg py-2 text-[11px] font-medium transition-colors",
+        "focus-visible:outline-white",
+        area.foot && "mt-auto",
+        selected ? "bg-white/15 text-white" : "text-rail-text hover:bg-white/[0.07] hover:text-white"
+      )}>
+      <Icon name={area.icon} className="h-5 w-5" />
+      {area.short}
+      {/* the page you are on, when you are browsing another area */}
+      {current && !selected && (
+        <span className="absolute left-2 top-2 h-1.5 w-1.5 rounded-full bg-amber-300" />
+      )}
+      <Count value={count} className="absolute right-1.5 top-1" />
+    </button>
+  );
+}
+
+function PanelLink({ item, count, onNavigate }) {
+  return (
+    <NavLink to={item.to} end onClick={onNavigate}
       className={({ isActive }) =>
-        cx(
-          "group relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
-          isActive
-            ? "bg-brand-50 text-brand-700"
-            : "text-ink-500 hover:bg-slate-100 hover:text-ink-900"
-        )
+        cx("flex items-start gap-2 rounded-lg px-3 py-2 transition-colors", isActive ? "bg-panel-active" : "hover:bg-panel-hover")
       }
     >
       {({ isActive }) => (
         <>
-          {/* active accent bar */}
-          <span
-            className={cx(
-              "absolute left-0 top-1/2 h-5 w-1 -translate-y-1/2 rounded-r-full bg-brand-600 transition-opacity",
-              isActive ? "opacity-100" : "opacity-0"
-            )}
-          />
-          <Icon name={item.icon} className={cx("h-[18px] w-[18px] shrink-0", isActive && "text-brand-600")} />
-          <span className="truncate">{item.label}</span>
-          {count > 0 && (
-            <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1.5 text-[10px] font-bold text-white">
-              {count > 9 ? "9+" : count}
-            </span>
-          )}
+          <span className="min-w-0 flex-1">
+            <span className={cx("block truncate text-sm text-ink-900", isActive ? "font-bold" : "font-medium")}>{item.label}</span>
+            <span className="block truncate text-xs text-panel-muted">{item.hint}</span>
+          </span>
+          <Count value={count} className="mt-0.5" />
         </>
       )}
     </NavLink>
   );
 }
 
+// Where this student is heading, from their profile. It is what every tool
+// scores against, so it stays in view and links to the place to change it.
+function RouteSummary({ profile, onNavigate }) {
+  const country = profile?.preferredCountry;
+  const budget = profile?.budgetUSD;
+  return (
+    <Link to="/profile" onClick={onNavigate}
+      className="mx-5 block shrink-0 border-y border-panel-line py-3 text-panel-muted transition-colors hover:text-ink-900">
+      <span className="block truncate text-[13px] font-semibold text-ink-900">
+        {country ? `Heading to ${country}` : "Where are you heading?"}
+      </span>
+      <span className="block truncate text-xs">
+        {!country ? "Set a target country" : budget ? `$${budget.toLocaleString("en-US")} a year` : "Add your yearly budget"}
+      </span>
+    </Link>
+  );
+}
+
 function SidebarContent({ user, unread, requests, onNavigate, onLogout }) {
-  const groups = NAV[user.role] ?? NAV.student;
-  const showPersonal = user.role === "student";
+  const { pathname } = useLocation();
+  const areas = [...(AREAS[user.role] ?? AREAS.student), ...(user.role === "admin" ? [] : [INBOX])];
+  const counts = { unread, requests };
+  const current = Math.max(areas.findIndex((a) => a.items.some((i) => i.to === pathname)), 0);
+  const [selected, setSelected] = useState(current);
+
+  // Arriving on a page from anywhere (a card, a link) shows its area.
+  useEffect(() => setSelected(current), [current, pathname]);
+
+  const area = areas[selected] ?? areas[0];
 
   return (
-    <div className="flex h-full flex-col">
-      {/* brand — goes to the public home page, not the dashboard */}
-      <Link to="/" onClick={onNavigate}
-        className="flex h-16 shrink-0 items-center gap-2.5 border-b border-white/50 px-5">
-        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 text-white shadow-[var(--shadow-brand)]">
-          <Icon name="bridge" className="h-[18px] w-[18px]" strokeWidth={2} />
-        </span>
-        <span className="text-[15px] font-extrabold tracking-tight text-ink-900">
-          Grad<span className="text-brand-600">Bridge</span>
-        </span>
-      </Link>
-
-      {/* nav */}
-      <nav className="flex-1 space-y-6 overflow-y-auto px-3 py-5">
-        {groups.map((group) => (
-          <div key={group.label}>
-            <p className="mb-1.5 px-3 text-[11px] font-semibold uppercase tracking-[0.09em] text-ink-400">
-              {group.label}
-            </p>
-            <div className="space-y-0.5">
-              {group.items.map((item) => (
-                <SidebarLink key={item.to + item.label} item={item} unread={unread} requests={requests} onNavigate={onNavigate} />
-              ))}
-            </div>
-          </div>
+    <div className="flex h-full">
+      <nav aria-label="Areas" className="flex w-[72px] shrink-0 flex-col gap-1 overflow-y-auto bg-rail px-1.5 pb-3">
+        {/* brand — goes to the public home page, not the dashboard */}
+        <Link to="/" onClick={onNavigate} aria-label="GradBridge home page"
+          className="flex h-16 shrink-0 items-center justify-center text-white focus-visible:outline-white">
+          <Icon name="bridge" className="h-7 w-7" strokeWidth={2} />
+        </Link>
+        {areas.map((a, i) => (
+          <RailButton key={a.short} area={a} selected={selected === i} current={current === i}
+            count={a.items.reduce((n, item) => n + (counts[item.badge] ?? 0), 0)}
+            onSelect={() => setSelected(i)} />
         ))}
-
-        {showPersonal && (
-          <div>
-            <p className="mb-1.5 px-3 text-[11px] font-semibold uppercase tracking-[0.09em] text-ink-400">
-              Personal
-            </p>
-            <div className="space-y-0.5">
-              {PERSONAL.map((item) => (
-                <SidebarLink key={item.to} item={item} unread={unread} requests={requests} onNavigate={onNavigate} />
-              ))}
-            </div>
-          </div>
-        )}
       </nav>
 
-      {/* account */}
-      <div className="shrink-0 border-t border-white/50 p-3">
-        <Link to="/profile" onClick={onNavigate}
-          className="flex items-center gap-3 rounded-xl p-2 transition-colors hover:bg-slate-100">
-          <Avatar name={user.name} photo={user.photo} size="sm" />
-          <span className="min-w-0 flex-1">
-            <span className="block truncate text-sm font-semibold text-ink-900">{user.name}</span>
-            <span className="block truncate text-xs capitalize text-ink-400">{user.role}</span>
-          </span>
-          <Icon name="settings" className="h-4 w-4 shrink-0 text-ink-400" />
-        </Link>
-        <button onClick={onLogout}
-          className="mt-1 flex w-full items-center gap-3 rounded-xl px-2 py-2 text-sm font-medium text-ink-500 transition-colors hover:bg-red-50 hover:text-red-600">
-          <Icon name="logout" className="h-[18px] w-[18px]" />
-          Log out
-        </button>
+      <div id="nav-panel" className="flex min-w-0 flex-1 flex-col border-r border-panel-line bg-panel">
+        <p className="flex h-16 shrink-0 items-center px-5 text-base font-extrabold tracking-tight text-ink-900">GradBridge</p>
+
+        {(AREAS[user.role] ?? AREAS.student) === AREAS.student && (
+          <RouteSummary profile={user.studentProfile} onNavigate={onNavigate} />
+        )}
+
+        <nav aria-label={area.title} className="flex-1 overflow-y-auto px-2 py-4">
+          <p className="mb-2 px-3 text-base font-bold tracking-tight text-ink-900">{area.title}</p>
+          <div className="space-y-0.5">
+            {area.items.map((item) => (
+              <PanelLink key={item.to} item={item} count={counts[item.badge]} onNavigate={onNavigate} />
+            ))}
+          </div>
+        </nav>
+
+        {/* account */}
+        <div className="flex shrink-0 items-center gap-1 border-t border-panel-line p-3">
+          <Link to="/profile" onClick={onNavigate} title="Your profile"
+            className="flex min-w-0 flex-1 items-center gap-2.5 rounded-lg p-1.5 transition-colors hover:bg-panel-hover">
+            <Avatar name={user.name} photo={user.photo} size="sm" />
+            <span className="min-w-0">
+              <span className="block truncate text-sm font-semibold text-ink-900">{user.name}</span>
+              <span className="block truncate text-xs capitalize text-panel-muted">{user.role}</span>
+            </span>
+          </Link>
+          <button type="button" onClick={onLogout} aria-label="Log out" title="Log out"
+            className="shrink-0 rounded-lg p-2 text-panel-muted transition-colors hover:bg-panel-hover hover:text-ink-900">
+            <Icon name="logout" className="h-4 w-4" />
+          </button>
+        </div>
       </div>
     </div>
   );
@@ -316,7 +332,7 @@ export default function AppShell({ children }) {
   return (
     <div className="flex min-h-screen">
       {/* desktop sidebar */}
-      <aside className="glass-panel fixed inset-y-0 left-0 z-30 hidden w-64 border-r lg:block print:hidden">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[284px] lg:block print:hidden">
         <SidebarContent user={user} unread={unread} requests={pendingCount} onLogout={handleLogout} />
       </aside>
 
@@ -330,7 +346,7 @@ export default function AppShell({ children }) {
             role="dialog"
             aria-modal="true"
             aria-label="Main menu"
-            className="fixed inset-y-0 left-0 z-50 w-72 border-r border-white/60 bg-white/90 shadow-2xl backdrop-blur-xl lg:hidden">
+            className="fixed inset-y-0 left-0 z-50 w-[300px] max-w-[88vw] shadow-2xl lg:hidden">
             <SidebarContent user={user} unread={unread} requests={pendingCount}
               onNavigate={() => setDrawerOpen(false)} onLogout={handleLogout} />
           </aside>
@@ -338,7 +354,7 @@ export default function AppShell({ children }) {
       )}
 
       {/* content column */}
-      <div className="flex min-w-0 flex-1 flex-col lg:pl-64 print:pl-0">
+      <div className="flex min-w-0 flex-1 flex-col lg:pl-[284px] print:pl-0">
         <Topbar user={user} unread={unread}
           drawerOpen={drawerOpen} drawerTriggerRef={drawerTriggerRef}
           onOpenDrawer={() => setDrawerOpen(true)} />

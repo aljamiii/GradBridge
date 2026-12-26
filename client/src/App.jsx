@@ -42,6 +42,8 @@ const FinancialRisk = lazy(() => import("./pages/FinancialRisk"));
 const VisaChecklist = lazy(() => import("./pages/VisaChecklist"));
 const Scholarships = lazy(() => import("./pages/Scholarships"));
 const AdminScholarships = lazy(() => import("./pages/AdminScholarships"));
+const AggregatorDashboard = lazy(() => import("./pages/AggregatorDashboard"));
+const DuplicateResolution = lazy(() => import("./pages/DuplicateResolution"));
 const SuccessPath = lazy(() => import("./pages/SuccessPath"));
 const JobMarketPR = lazy(() => import("./pages/JobMarketPR"));
 const EmailComposer = lazy(() => import("./pages/EmailComposer"));
@@ -140,6 +142,8 @@ export default function App() {
 
           <Route path="/admin/mentors" element={guarded(<AdminMentors />, ADMIN)} />
           <Route path="/admin/scholarships" element={guarded(<AdminScholarships />, ADMIN)} />
+          <Route path="/admin/aggregator" element={guarded(<AggregatorDashboard />, ADMIN)} />
+          <Route path="/admin/aggregator/duplicates" element={guarded(<DuplicateResolution />, ADMIN)} />
         </Route>
 
         {/* anything else — previously rendered a blank page */}

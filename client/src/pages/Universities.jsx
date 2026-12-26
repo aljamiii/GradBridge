@@ -216,7 +216,7 @@ export default function Universities() {
             {/* Search-card heading */}
             <div className="border-b border-white/60 bg-gradient-to-r from-brand-50/90 to-white/50 px-5 py-4">
               <div className="flex items-center gap-3">
-                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-600 text-white shadow-sm">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-600 text-white shadow-sm">
                   <Icon name="search" className="h-4.5 w-4.5" strokeWidth={2} />
                 </span>
 

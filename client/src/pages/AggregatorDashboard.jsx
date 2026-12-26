@@ -65,8 +65,8 @@ export default function AggregatorDashboard() {
 
   if (!data) {
     return (
-      <div className="p-10 text-center text-slate-500">
-        Loading aggregator dashboard...
+      <div className="p-10 text-center text-slate-500" role={error ? "alert" : "status"}>
+        {error ? `Couldn't load the aggregator: ${error}` : "Loading aggregator dashboard..."}
       </div>
     );
   }
