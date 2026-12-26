@@ -195,6 +195,16 @@
     to { opacity: 1; transform: none; }
   }
 
+  /* Gentle motion inside the SVG illustrations (Illustrations.jsx). */
+  .art-float { animation: art-float 4.5s ease-in-out infinite; }
+  .art-drift { animation: art-drift 9s ease-in-out infinite; }
+  @keyframes art-float {
+    50% { transform: translateY(-4px); }
+  }
+  @keyframes art-drift {
+    50% { transform: translateX(7px); }
+  }
+
   /* Shimmer for skeleton loaders. */
   .skeleton {
     background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 37%, #f1f5f9 63%);

@@ -1,12 +1,15 @@
 import { useState } from "react";
 import { api } from "../lib/api";
+import CityPhoto from "../components/CityPhoto";
+import { PageHeader } from "../components/ui";
 
 const SUGGESTIONS = [
-  "How cold does Toronto get in winter?",
-  "Is halal food easy to find in Berlin?",
-  "Can I work part-time as a student in Melbourne?",
-  "Is London safe at night?",
-  "How do I find housing in Stockholm?",
+  { city: "Toronto", q: "How cold does Toronto get in winter?" },
+  { city: "Berlin", q: "Is halal food easy to find in Berlin?" },
+  { city: "Melbourne", q: "Can I work part-time as a student in Melbourne?" },
+  { city: "London", q: "Is London safe at night?" },
+  { city: "Stockholm", q: "How do I find housing in Stockholm?" },
+  { city: "Kuala Lumpur", q: "Is there a mosque near campus in Kuala Lumpur?" },
 ];
 
 // One Q&A exchange in the conversation.
@@ -111,19 +114,30 @@ export default function DestinationAdvisor() {
 
   return (
     <div className="mx-auto w-full max-w-4xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
-      <h1 className="animate-rise text-2xl font-bold tracking-tight text-ink-900 sm:text-[1.75rem]">Destination Advisor</h1>
-      <p className="mt-1 text-ink-500">
-        Ask anything about living in your target city — answers come from curated
-        guides for Bangladeshi students plus live weather data (RAG).
-      </p>
+      <PageHeader
+        art="advisor"
+        title="Destination Advisor"
+        description={
+          <>
+            Ask anything about living in your target city — answers come from curated
+            guides for Bangladeshi students plus live weather data (RAG).
+          </>
+        }
+      />
 
       {/* Suggested questions to get started */}
       {conversation.length === 0 && (
-        <div className="mt-6 flex flex-wrap gap-2">
+        <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
           {SUGGESTIONS.map((s) => (
-            <button key={s} onClick={() => ask(s)}
-              className="rounded-full border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-600 hover:border-brand-400 hover:text-brand-600">
-              {s}
+            <button key={s.city} type="button" onClick={() => ask(s.q)}
+              className="group lift overflow-hidden rounded-2xl text-left shadow-[var(--shadow-card)]">
+              <CityPhoto city={s.city} className="h-36">
+                <span className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent" />
+                <span className="absolute inset-x-0 bottom-0 p-3">
+                  <span className="block text-xs font-semibold text-white/85">{s.city}</span>
+                  <span className="block text-sm font-semibold leading-snug text-white">{s.q}</span>
+                </span>
+              </CityPhoto>
             </button>
           ))}
         </div>

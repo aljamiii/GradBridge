@@ -22,6 +22,7 @@ const shape = (post, userId) => ({
   tags: post.tags,
   city: post.city || null,
   authorName: post.author?.name ?? "Unknown",
+  authorPhoto: post.author?.photo,
   // Exposed so the feed can offer "Connect" with a helpful author.
   author: post.author?._id ?? post.author ?? null,
   createdAt: post.createdAt,
@@ -57,7 +58,7 @@ export const createPost = async (req, res, next) => {
       tags: cleanTags(req.body.tags),
       city: (req.body.city || "").trim(),
     });
-    await post.populate("author", "name");
+    await post.populate("author", "name photo");
     res.status(201).json({ success: true, post: shape(post, req.user._id) });
   } catch (err) {
     if (err.name === "ValidationError") {
@@ -116,7 +117,7 @@ export const listPosts = async (req, res, next) => {
     ]);
 
     // aggregate() returns plain objects, so populate them explicitly.
-    await Post.populate(posts, { path: "author", select: "name" });
+    await Post.populate(posts, { path: "author", select: "name photo" });
 
     res.json({
       success: true,
@@ -139,7 +140,7 @@ export const votePost = async (req, res, next) => {
       return res.status(400).json({ success: false, message: "Vote must be 1 or -1." });
     }
 
-    const post = await Post.findById(req.params.id).populate("author", "name");
+    const post = await Post.findById(req.params.id).populate("author", "name photo");
     if (!post) return res.status(404).json({ success: false, message: "Post not found." });
 
     const me = String(req.user._id);
@@ -182,7 +183,7 @@ export const updatePost = async (req, res, next) => {
     post.editedAt = new Date();
 
     await post.save(); // runs the schema validators (title/body required, 5 tags)
-    await post.populate("author", "name");
+    await post.populate("author", "name photo");
 
     res.json({ success: true, post: shape(post, req.user._id) });
   } catch (err) {
@@ -202,7 +203,7 @@ export const ratePost = async (req, res, next) => {
       return res.status(400).json({ success: false, message: "Rating must be 1-5 stars." });
     }
 
-    const post = await Post.findById(req.params.id).populate("author", "name");
+    const post = await Post.findById(req.params.id).populate("author", "name photo");
     if (!post) return res.status(404).json({ success: false, message: "Post not found." });
 
     const existing = post.ratings.find((r) => String(r.user) === String(req.user._id));
@@ -222,7 +223,7 @@ export const addComment = async (req, res, next) => {
     const text = (req.body.text || "").trim();
     if (!text) return res.status(400).json({ success: false, message: "Comment is empty." });
 
-    const post = await Post.findById(req.params.id).populate("author", "name");
+    const post = await Post.findById(req.params.id).populate("author", "name photo");
     if (!post) return res.status(404).json({ success: false, message: "Post not found." });
 
     post.comments.push({ author: req.user._id, authorName: req.user.name, text });

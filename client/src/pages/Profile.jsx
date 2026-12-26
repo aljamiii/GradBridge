@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useAuth } from "../context/AuthContext";
+import { Avatar } from "../components/ui";
 
 // What an abroad student can offer newcomers — must match the User model enum.
 const HELP_TOPICS = ["visa", "housing", "funding", "part-time jobs", "admissions", "settling in"];
@@ -413,12 +414,17 @@ export default function Profile() {
 
   return (
     <div className="mx-auto w-full max-w-4xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
-      <h1 className="animate-rise text-2xl font-bold tracking-tight text-ink-900 sm:text-[1.75rem]">Your Profile</h1>
-      <p className="mt-1 text-ink-500">
-        {user.role === "student"
-          ? "This information powers your AI cost estimates, eligibility checks, and compatibility scores."
-          : "Students will see this when searching for mentors."}
-      </p>
+      <div className="flex items-center gap-4">
+        <Avatar name={user.name} photo={user.photo} size="lg" className="!h-20 !w-20 !text-2xl shadow-[var(--shadow-card)]" />
+        <div className="min-w-0">
+          <h1 className="animate-rise text-2xl font-bold tracking-tight text-ink-900 sm:text-[1.75rem]">Your Profile</h1>
+          <p className="mt-1 text-ink-500">
+            {user.role === "student"
+              ? "This information powers your AI cost estimates, eligibility checks, and compatibility scores."
+              : "Students will see this when searching for mentors."}
+          </p>
+        </div>
+      </div>
 
       {message && (
         <div

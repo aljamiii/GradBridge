@@ -81,7 +81,7 @@ export const listConversations = async (req, res, next) => {
       .sort({ lastMessageAt: -1 })
       .populate(
         "participants",
-        "name role mentorProfile.university studentProfile.abroad.university"
+        "name photo role mentorProfile.university studentProfile.abroad.university"
       );
 
     const withUnread = await Promise.all(
@@ -96,6 +96,7 @@ export const listConversations = async (req, res, next) => {
             ? {
                 id: other._id,
                 name: other.name,
+                photo: other.photo,
                 role: other.role,
                 // Not everyone is a mentor: students carry their university
                 // in the abroad profile instead.

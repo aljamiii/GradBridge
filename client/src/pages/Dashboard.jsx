@@ -74,6 +74,7 @@ export default function Dashboard() {
   return (
     <Page width="6xl">
       <PageHeader
+        art="dashboard"
         eyebrow={`${user.role} dashboard`}
         title={`${greeting}, ${user.name.split(" ")[0]}`}
         description={

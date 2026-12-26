@@ -68,6 +68,7 @@ export default function EmailComposer() {
   return (
     <Page width="6xl">
       <PageHeader
+        art="email"
         eyebrow="Module 3 · Rule-based"
         title="Supervisor Email Composer"
         description="Professors ignore generic emails. Pick a template, fill in the specifics, and your saved profile fills the rest — no AI, so every sentence is yours to edit and defend."

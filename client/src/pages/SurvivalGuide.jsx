@@ -3,12 +3,14 @@ import { Link, useSearchParams } from "react-router-dom";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { api } from "../lib/api";
+import { PageHeader } from "../components/ui";
+import ScenePhoto from "../components/ScenePhoto";
 
 const CATEGORIES = {
-  mosques: { label: "Mosques", emoji: "🕌", color: "#16a34a" },
-  halal: { label: "Halal Food & Groceries", emoji: "🥘", color: "#ea580c" },
-  hospitals: { label: "Hospitals", emoji: "🏥", color: "#dc2626" },
-  transit: { label: "Transit Stops", emoji: "🚇", color: "#2563eb" },
+  mosques: { label: "Mosques", emoji: "🕌", photo: "mosque", color: "#16a34a" },
+  halal: { label: "Halal Food & Groceries", emoji: "🥘", photo: "biryani", color: "#ea580c" },
+  hospitals: { label: "Hospitals", emoji: "🏥", photo: "hospital", color: "#dc2626" },
+  transit: { label: "Transit Stops", emoji: "🚇", photo: "tram", color: "#2563eb" },
 };
 
 const dot = (color) =>
@@ -203,11 +205,16 @@ export default function SurvivalGuide() {
 
   return (
     <div className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
-      <h1 className="animate-rise text-2xl font-bold tracking-tight text-ink-900 sm:text-[1.75rem]">Housing & Survival Guide</h1>
-      <p className="mt-1 text-ink-500">
-        Everything you need near campus before you even land: mosques, halal food,
-        hospitals, and transit — sorted by distance.
-      </p>
+      <PageHeader
+        art="survival"
+        title="Housing &amp; Survival Guide"
+        description={
+          <>
+            Everything you need near campus before you even land: mosques, halal food,
+            hospitals, and transit — sorted by distance.
+          </>
+        }
+      />
 
       <form onSubmit={search} className="relative z-[1100] mt-5 flex flex-wrap gap-2">
         <div className="relative min-w-64 flex-1">
@@ -299,13 +306,26 @@ export default function SurvivalGuide() {
       <div ref={mapDivRef}
         className="mt-5 h-[50vh] w-full rounded-xl border border-slate-200 shadow-[var(--shadow-card)]" />
 
+      {/* Before a search: what the guide will find */}
+      {!result && (
+        <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+          {Object.entries(CATEGORIES).map(([key, cat]) => (
+            <ScenePhoto key={key} name={cat.photo} className="h-36 rounded-2xl shadow-[var(--shadow-card)] sm:h-44">
+              <span className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
+              <span className="absolute inset-x-0 bottom-0 p-4 pb-6 text-sm font-bold text-white">{cat.label}</span>
+            </ScenePhoto>
+          ))}
+        </div>
+      )}
+
       {/* Category lists */}
       {result && (
         <div className="mt-6 grid gap-4 sm:grid-cols-2">
           {Object.entries(CATEGORIES).map(([key, cat]) => {
             const items = result.places[key] ?? [];
             return (
-              <div key={key} className="glass-card rounded-2xl p-5 shadow-[var(--shadow-card)]">
+              <div key={key} className="glass-card overflow-hidden rounded-2xl p-5 shadow-[var(--shadow-card)]">
+                <ScenePhoto name={cat.photo} className="-mx-5 -mt-5 mb-4 h-32" />
                 <h2 className="flex items-center gap-2 font-semibold text-ink-900">
                   <span style={{ color: cat.color }}>●</span> {cat.emoji} {cat.label}
                   <span className="ml-auto text-xs font-normal text-ink-400">

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { api } from "../lib/api";
 import { useAuth } from "../context/AuthContext";
+import { PageHeader } from "../components/ui";
 
 const inputClass =
   "w-full rounded-xl border border-white/70 bg-white/60 backdrop-blur-sm px-3.5 py-2.5 text-ink-900 placeholder-slate-400 transition-colors hover:border-slate-400 focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-500/10";
@@ -52,28 +53,33 @@ export default function FinancialRisk() {
 
   return (
     <div className="mx-auto w-full max-w-4xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
-      <h1 className="animate-rise text-2xl font-bold tracking-tight text-ink-900 sm:text-[1.75rem]">Financial Risk & Savings Planner</h1>
-      <p className="mt-1 text-ink-500">
-        Cost vs. funding, honestly — the gap, the risk, and exactly what to save
-        each month.{" "}
-        {handoff.totalCostUSD ? (
+      <PageHeader
+        art="risk"
+        title="Financial Risk &amp; Savings Planner"
+        description={
           <>
-            Using your{" "}
-            <Link to="/cost-predictor" className="text-brand-600 hover:underline">
-              Cost Predictor
-            </Link>{" "}
-            estimate{handoff.from ? ` for ${handoff.from}` : ""} — edit it below if you have a better number.
+            Cost vs. funding, honestly — the gap, the risk, and exactly what to save
+            each month.{" "}
+            {handoff.totalCostUSD ? (
+              <>
+                Using your{" "}
+                <Link to="/cost-predictor" className="text-brand-600 hover:underline">
+                  Cost Predictor
+                </Link>{" "}
+                estimate{handoff.from ? ` for ${handoff.from}` : ""} — edit it below if you have a better number.
+              </>
+            ) : (
+              <>
+                Don&apos;t have a cost figure yet? The{" "}
+                <Link to="/cost-predictor" className="text-brand-600 hover:underline">
+                  Cost Predictor
+                </Link>{" "}
+                will hand one straight through.
+              </>
+            )}
           </>
-        ) : (
-          <>
-            Don&apos;t have a cost figure yet? The{" "}
-            <Link to="/cost-predictor" className="text-brand-600 hover:underline">
-              Cost Predictor
-            </Link>{" "}
-            will hand one straight through.
-          </>
-        )}
-      </p>
+        }
+      />
 
       <form onSubmit={analyze}
         className="mt-6 glass-card rounded-2xl p-6 shadow-[var(--shadow-card)]">

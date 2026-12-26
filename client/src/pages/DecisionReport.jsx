@@ -6,6 +6,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { api } from "../lib/api";
 import { getSocket } from "../lib/socket";
 import { useAuth } from "../context/AuthContext";
+import CityPhoto from "../components/CityPhoto";
 import { Page, PageHeader, Card, CardTitle, Button, Badge, Field, Input, Select, Alert, Spinner, cx } from "../components/ui";
 import Icon from "../components/Icon";
 
@@ -146,6 +147,7 @@ export default function DecisionReport() {
   return (
     <Page width="6xl">
       <PageHeader
+        art="decision"
         eyebrow="AI agent"
         title="Country Decision Report"
         description="An agent researches each country with GradBridge's own data: admission rules, costs, scholarships, live jobs, daily life and people already there. Rules rank the countries; AI explains the result."
@@ -361,6 +363,7 @@ export default function DecisionReport() {
             const f = r.facts;
             return (
               <Card key={r.country}>
+                <CityPhoto country={r.country} className="mb-5 h-36 rounded-xl sm:h-48 print:hidden" />
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h3 className="text-lg font-bold text-ink-900">{r.country}</h3>
                   <div className="flex flex-wrap gap-2">

@@ -3,6 +3,7 @@
 // the form below the fold).
 import { Link } from "react-router-dom";
 import Icon from "./Icon";
+import { BridgeScene } from "./Illustrations";
 
 const POINTS = [
   { icon: "wallet", text: "First-year costs in USD and BDT, checked against live rates" },
@@ -47,7 +48,9 @@ export default function AuthLayout({ title, subtitle, children, footer }) {
             Every decision, backed by something better than a Facebook group.
           </h2>
 
-          <ul className="mt-10 space-y-5">
+          <BridgeScene className="mt-8 h-44 w-full rounded-2xl ring-1 ring-white/25" />
+
+          <ul className="mt-8 space-y-4">
             {POINTS.map((p) => (
               <li key={p.text} className="flex items-start gap-3.5">
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/15 text-white backdrop-blur">
@@ -58,7 +61,7 @@ export default function AuthLayout({ title, subtitle, children, footer }) {
             ))}
           </ul>
 
-          <p className="mt-12 text-xs text-brand-200">
+          <p className="mt-8 text-xs text-brand-200">
             Free forever · No credit card · Built for Bangladeshi students
           </p>
         </div>

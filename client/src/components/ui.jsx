@@ -2,6 +2,8 @@
 // Tailwind strings, so spacing, radii, shadows and states stay identical
 // across 20+ feature pages.
 import { Link } from "react-router-dom";
+import Illustration from "./Illustrations";
+import ScenePhoto from "./ScenePhoto";
 
 const cx = (...parts) => parts.filter(Boolean).join(" ");
 
@@ -45,7 +47,37 @@ export function CardTitle({ children, right, className }) {
 /* ------------------------------------------------------------ Page heading */
 
 // Consistent page masthead: optional eyebrow, title, description, actions.
-export function PageHeader({ eyebrow, title, description, actions, className }) {
+// Pass `art` (a scene from Illustrations.jsx) or `photo` (one from ScenePhoto.jsx)
+// to turn it into a banner.
+export function PageHeader({ eyebrow, title, description, actions, art, photo, className }) {
+  if (art || photo) {
+    return (
+      <header className={cx("animate-rise relative overflow-hidden rounded-3xl border border-white/70 bg-gradient-to-br from-white/90 via-brand-50/80 to-sky-100/70 shadow-[var(--shadow-card)] print:border-0 print:shadow-none", photo && "sm:min-h-48 sm:content-center", className)}>
+        {/* Phone: a strip above the text. Wider: fades in from the right. */}
+        {photo && (
+          <ScenePhoto name={photo}
+            className="h-36 sm:!absolute sm:inset-y-0 sm:right-0 sm:h-auto sm:w-1/2 print:hidden"
+            imgClassName="sm:[mask-image:linear-gradient(to_right,transparent,black_30%)]" />
+        )}
+        <div className="flex items-center gap-4 p-5 sm:gap-8 sm:px-8 sm:py-6">
+          <div className={cx("min-w-0 flex-1", photo && "relative sm:max-w-[52%]")}>
+            {eyebrow && (
+              <p className="mb-1.5 text-xs font-semibold uppercase tracking-[0.1em] text-brand-600">{eyebrow}</p>
+            )}
+            <h1 className="text-2xl font-bold text-ink-900 sm:text-[1.75rem]">{title}</h1>
+            {description && (
+              <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-ink-500">{description}</p>
+            )}
+            {actions && <div className="mt-4 flex flex-wrap gap-2">{actions}</div>}
+          </div>
+          {!photo && (
+            <Illustration name={art} className="w-24 shrink-0 self-start sm:w-56 sm:self-center print:hidden" />
+          )}
+        </div>
+      </header>
+    );
+  }
+
   return (
     <header className={cx("animate-rise", className)}>
       <div className="flex flex-wrap items-start justify-between gap-4">
@@ -261,8 +293,8 @@ export function Stat({ label, value, hint, icon, tone = "brand" }) {
 
 /* ------------------------------------------------------------------ Avatar */
 
-// Initial-based avatar with an optional live-presence dot.
-export function Avatar({ name, size = "md", online = false, className }) {
+// The person's photo, or their initial, with an optional live-presence dot.
+export function Avatar({ name, photo, size = "md", online = false, className }) {
   const sizes = {
     sm: "h-8 w-8 text-xs",
     md: "h-10 w-10 text-sm",
@@ -277,7 +309,12 @@ export function Avatar({ name, size = "md", online = false, className }) {
         className
       )}
     >
-      {name?.[0]?.toUpperCase() ?? "?"}
+      {photo ? (
+        // Decorative: every avatar sits next to the person's name.
+        <img src={photo} alt="" className="h-full w-full rounded-full object-cover" />
+      ) : (
+        name?.[0]?.toUpperCase() ?? "?"
+      )}
       {online && (
         <span className="absolute -right-0.5 -top-0.5 flex h-3 w-3">
           <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-sky-400 opacity-75" />

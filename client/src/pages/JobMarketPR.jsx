@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { api } from "../lib/api";
+import { PageHeader } from "../components/ui";
 
 const inputClass =
   "rounded-xl border border-white/70 bg-white/60 backdrop-blur-sm px-3.5 py-2.5 text-sm text-ink-900 placeholder-slate-400 focus:border-brand-500 focus:outline-none";
@@ -214,10 +215,15 @@ export default function JobMarketPR() {
   return (
     <div className="mx-auto w-full max-w-4xl flex-1 space-y-5 px-4 py-10">
       <div>
-        <h1 className="animate-rise text-2xl font-bold tracking-tight text-ink-900 sm:text-[1.75rem]">Job Market & PR Outlook</h1>
-        <p className="mt-1 text-ink-500">
-          What happens after graduation — real job demand and your permanent-residency odds.
-        </p>
+        <PageHeader
+          photo="office"
+          title="Job Market &amp; PR Outlook"
+          description={
+            <>
+              What happens after graduation — real job demand and your permanent-residency odds.
+            </>
+          }
+        />
       </div>
       <JobMarket />
       <PRCalculator />

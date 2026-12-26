@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { api } from "../lib/api";
 import ConnectButton, { useConnectionStatuses } from "../components/Connect";
 import Icon from "../components/Icon";
-import { Avatar, EmptyState, Skeleton, cx } from "../components/ui";
+import { Avatar, EmptyState, PageHeader, Skeleton, cx } from "../components/ui";
 
 const inputClass =
   "w-full rounded-xl border border-white/70 bg-white/60 backdrop-blur-sm px-3.5 py-2.5 text-ink-900 placeholder-slate-400 transition-colors hover:border-slate-400 focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-500/10";
@@ -357,13 +357,16 @@ export default function Mentors() {
 
   return (
     <div className="mx-auto w-full max-w-4xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
-      <h1 className="animate-rise text-2xl font-bold tracking-tight text-ink-900 sm:text-[1.75rem]">
-        Find a Mentor
-      </h1>
-      <p className="mt-1 text-ink-500">
-        Verified mentors, ranked by how well they match your profile (country,
-        research interest, background).
-      </p>
+      <PageHeader
+        art="mentors"
+        title="Find a Mentor"
+        description={
+          <>
+            Verified mentors, ranked by how well they match your profile (country,
+            research interest, background).
+          </>
+        }
+      />
 
       {error && (
         <div role="alert" className="mt-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">

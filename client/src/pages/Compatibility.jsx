@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { api } from "../lib/api";
+import CityPhoto from "../components/CityPhoto";
+import { PageHeader } from "../components/ui";
 
 const COMPONENTS = [
   { key: "budget", label: "💰 Budget", hint: "how affordable it is" },
@@ -42,11 +44,16 @@ export default function Compatibility() {
 
   return (
     <div className="mx-auto w-full max-w-4xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
-      <h1 className="animate-rise text-2xl font-bold tracking-tight text-ink-900 sm:text-[1.75rem]">Life Compatibility Score</h1>
-      <p className="mt-1 text-ink-500">
-        Tell us what matters to you — we rank destinations with a transparent
-        weighted-sum formula. No AI, just math you can check.
-      </p>
+      <PageHeader
+        art="compatibility"
+        title="Life Compatibility Score"
+        description={
+          <>
+            Tell us what matters to you — we rank destinations with a transparent
+            weighted-sum formula. No AI, just math you can check.
+          </>
+        }
+      />
 
       {/* Priority sliders */}
       <form onSubmit={compute}
@@ -85,7 +92,9 @@ export default function Compatibility() {
             </p>
           )}
           {data.results.map((r, i) => (
-            <div key={r.city} className="glass-card rounded-2xl p-5 shadow-[var(--shadow-card)]">
+            <div key={r.city} className="glass-card overflow-hidden rounded-2xl shadow-[var(--shadow-card)] sm:flex">
+              <CityPhoto city={r.city} className="h-32 sm:h-auto sm:w-48 sm:shrink-0" />
+              <div className="min-w-0 flex-1 p-5">
               <div className="flex items-center justify-between">
                 <h3 className="font-semibold text-ink-900">
                   <span className="mr-2 text-ink-400">#{i + 1}</span>
@@ -106,6 +115,7 @@ export default function Compatibility() {
                     </div>
                   </div>
                 ))}
+              </div>
               </div>
             </div>
           ))}

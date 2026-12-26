@@ -210,7 +210,7 @@ function SidebarContent({ user, unread, requests, onNavigate, onLogout }) {
       <div className="shrink-0 border-t border-white/50 p-3">
         <Link to="/profile" onClick={onNavigate}
           className="flex items-center gap-3 rounded-xl p-2 transition-colors hover:bg-slate-100">
-          <Avatar name={user.name} size="sm" />
+          <Avatar name={user.name} photo={user.photo} size="sm" />
           <span className="min-w-0 flex-1">
             <span className="block truncate text-sm font-semibold text-ink-900">{user.name}</span>
             <span className="block truncate text-xs capitalize text-ink-400">{user.role}</span>
@@ -396,7 +396,7 @@ function Topbar({ user, unread, onOpenDrawer, drawerOpen, drawerTriggerRef }) {
         </Link>
         <NotificationBell />
         <Link to="/profile" className="rounded-full p-0.5 transition-shadow hover:shadow-[var(--shadow-card)]">
-          <Avatar name={user.name} size="sm" />
+          <Avatar name={user.name} photo={user.photo} size="sm" />
         </Link>
       </div>
     </header>

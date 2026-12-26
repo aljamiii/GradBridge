@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { api } from "../lib/api";
 import { useAuth } from "../context/AuthContext";
+import { PageHeader } from "../components/ui";
 
 const inputClass =
   "w-full rounded-xl border border-white/70 bg-white/60 backdrop-blur-sm px-3.5 py-2.5 text-ink-900 placeholder-slate-400 transition-colors hover:border-slate-400 focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-500/10";
@@ -64,11 +65,16 @@ export default function VisaChecklist() {
 
   return (
     <div className="mx-auto w-full max-w-4xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
-      <h1 className="animate-rise text-2xl font-bold tracking-tight text-ink-900 sm:text-[1.75rem]">Visa & Document Checklist</h1>
-      <p className="mt-1 text-ink-500">
-        A personalized document list for Bangladeshi applicants — tick items off as
-        you collect them.
-      </p>
+      <PageHeader
+        photo="passport-stamps"
+        title="Visa &amp; Document Checklist"
+        description={
+          <>
+            A personalized document list for Bangladeshi applicants — tick items off as
+            you collect them.
+          </>
+        }
+      />
 
       <form onSubmit={generate}
         className="mt-6 flex flex-wrap items-end gap-3 glass-card rounded-2xl p-5 shadow-[var(--shadow-card)]">

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { api } from "../lib/api";
+import { PageHeader } from "../components/ui";
 
 const ACCENT = "#4f46e5"; // validated single-series accent (see ForumInsights)
 
@@ -57,11 +58,16 @@ export default function SuccessPath() {
 
   return (
     <div className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 sm:py-10 sm:px-6 sm:py-10">
-      <h1 className="animate-rise text-2xl font-bold tracking-tight text-ink-900 sm:text-[1.75rem]">Success Path Explorer</h1>
-      <p className="mt-1 text-ink-500">
-        Real admission records from students who came before you — filter by your
-        background to see honest odds.
-      </p>
+      <PageHeader
+        art="path"
+        title="Success Path Explorer"
+        description={
+          <>
+            Real admission records from students who came before you — filter by your
+            background to see honest odds.
+          </>
+        }
+      />
 
       {/* Background filters (spec: CGPA, degree/field, country) */}
       <div className="mt-5 flex flex-wrap items-center gap-2">

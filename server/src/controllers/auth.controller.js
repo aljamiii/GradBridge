@@ -14,6 +14,7 @@ const publicUser = (user) => ({
   name: user.name,
   email: user.email,
   phone: user.phone,
+  photo: user.photo,
   role: user.role,
   studentProfile: user.studentProfile,
   mentorProfile: user.mentorProfile,

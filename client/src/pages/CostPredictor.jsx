@@ -69,6 +69,7 @@ export default function CostPredictor() {
   return (
     <Page width="5xl">
       <PageHeader
+        art="cost"
         eyebrow="Module 1 · AI"
         title="Cost Predictor"
         description="A realistic first-year budget for your destination, estimated by AI and converted at today's exchange rate."

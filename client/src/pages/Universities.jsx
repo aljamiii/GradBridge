@@ -192,6 +192,7 @@ export default function Universities() {
   return (
     <Page width="6xl">
       <PageHeader
+        photo="university-library"
         eyebrow="Module 3 · Hipolabs API"
         title="University Explorer"
         description="Search 9,000+ universities worldwide, shortlist the ones you're targeting, and keep a private note on each."

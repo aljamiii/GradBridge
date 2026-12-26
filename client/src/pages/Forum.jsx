@@ -149,7 +149,7 @@ function PostCard({ post, onChanged, onPickTag, onPickCity, activeTag, activeCit
 
         <div className="min-w-0 flex-1">
           <div className="flex items-start gap-2.5">
-            <Avatar name={post.authorName} size="sm" />
+            <Avatar name={post.authorName} photo={post.authorPhoto} size="sm" />
             <div className="min-w-0 flex-1">
               <p className="text-xs text-ink-400">
                 <span className="font-semibold text-ink-700">{post.authorName}</span>
@@ -331,7 +331,7 @@ function Composer({ onCreated }) {
       <Card className="!p-3">
         <button onClick={() => setOpen(true)}
           className="flex w-full items-center gap-3 rounded-xl px-2 py-1.5 text-left transition-colors hover:bg-white/60">
-          <Avatar name={user.name} size="sm" />
+          <Avatar name={user.name} photo={user.photo} size="sm" />
           <span className="text-sm text-ink-400">
             Share an experience, or ask the community…
           </span>
@@ -432,6 +432,7 @@ export default function Forum() {
   return (
     <Page width="6xl">
       <PageHeader
+        art="forum"
         eyebrow="Module 3 · Community"
         title="Community Forum"
         description="Real experiences from students on the same journey — upvote what helped, rate what's accurate."

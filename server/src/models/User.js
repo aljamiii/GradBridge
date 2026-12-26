@@ -13,6 +13,9 @@ const userSchema = new mongoose.Schema(
       match: [/^\S+@\S+\.\S+$/, "Please use a valid email"],
     },
     phone: { type: String, trim: true },
+    // Path to a picture the client serves (client/public/photos/people). Not
+    // editable through the API, so nobody can point it at an outside URL.
+    photo: String,
     password: {
       type: String,
       required: [true, "Password is required"],

@@ -14,7 +14,7 @@ function PersonCard({ person, online, actions, meta }) {
   return (
     <Card className="!p-4">
       <div className="flex items-start gap-3.5">
-        <Avatar name={person.name} size="md" online={online} />
+        <Avatar name={person.name} photo={person.photo} size="md" online={online} />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <p className="font-semibold leading-snug text-ink-900">{person.name}</p>
@@ -159,6 +159,7 @@ export default function Connections() {
   return (
     <Page width="5xl">
       <PageHeader
+        art="connections"
         eyebrow="Your network"
         title="Connections"
         description="People you've connected with across the platform — from the map, the forum, or the mentor directory."

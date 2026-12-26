@@ -4,7 +4,7 @@ import { api } from "../lib/api";
 import { getSocket } from "../lib/socket";
 import { useAuth } from "../context/AuthContext";
 import Icon from "../components/Icon";
-import { Avatar, EmptyState, Skeleton, cx } from "../components/ui";
+import { Avatar, EmptyState, PageHeader, Skeleton, cx } from "../components/ui";
 
 const STATUS_BADGE = {
   pending: "bg-amber-100 text-amber-700",
@@ -310,14 +310,17 @@ export default function Bookings() {
 
   return (
     <div className="mx-auto w-full max-w-4xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
-      <h1 className="animate-rise text-2xl font-bold tracking-tight text-ink-900 sm:text-[1.75rem]">
-        My Sessions
-      </h1>
-      <p className="mt-1 text-ink-500">
-        {isMentor
-          ? "Session requests from students — confirm or decline."
-          : "Your booked sessions with mentors."}
-      </p>
+      <PageHeader
+        art="bookings"
+        title="My Sessions"
+        description={
+          <>
+            {isMentor
+              ? "Session requests from students — confirm or decline."
+              : "Your booked sessions with mentors."}
+          </>
+        }
+      />
 
       {error && (
         <div role="alert" className="mt-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">

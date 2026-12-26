@@ -6,6 +6,7 @@ import { api } from "../lib/api";
 import { getSocket } from "../lib/socket";
 import { useAuth } from "../context/AuthContext";
 import ConnectButton, { useConnectionStatuses } from "../components/Connect";
+import { PageHeader } from "../components/ui";
 
 const selectClass =
   "rounded-xl border border-white/70 bg-white/60 backdrop-blur-sm px-3.5 py-2.5 text-sm text-ink-900 focus:border-brand-500 focus:outline-none";
@@ -114,7 +115,9 @@ function StudentCard({ s, badge, online, onClick, onSayHi }) {
       className="w-full cursor-pointer rounded-lg border border-slate-100 bg-white/45 p-3 text-left transition hover:border-emerald-300 hover:bg-emerald-50">
       <div className="flex items-center gap-2.5">
         <span className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-600 font-semibold text-white">
-          {s.name?.[0] ?? "?"}
+          {s.photo
+            ? <img src={s.photo} alt="" className="h-full w-full rounded-full object-cover" />
+            : s.name?.[0] ?? "?"}
           {online && (
             <span className="absolute -right-0.5 -top-0.5 flex h-3 w-3">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-sky-400 opacity-75"></span>
@@ -531,11 +534,16 @@ export default function NetworkMap() {
 
   return (
     <div className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
-      <h1 className="animate-rise text-2xl font-bold tracking-tight text-ink-900 sm:text-[1.75rem]">Bangladeshi Abroad Network</h1>
-      <p className="mt-1 text-ink-500">
-        Find students already living where you plan to move. Are you abroad?
-        Opt in from your Profile page.
-      </p>
+      <PageHeader
+        art="map"
+        title="Bangladeshi Abroad Network"
+        description={
+          <>
+            Find students already living where you plan to move. Are you abroad?
+            Opt in from your Profile page.
+          </>
+        }
+      />
 
       {error && (
         <div className="mt-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>

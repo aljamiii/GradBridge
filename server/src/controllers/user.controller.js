@@ -9,6 +9,7 @@ const publicUser = (user) => ({
   name: user.name,
   email: user.email,
   phone: user.phone,
+  photo: user.photo,
   role: user.role,
   studentProfile: user.studentProfile,
   mentorProfile: user.mentorProfile,
@@ -81,7 +82,7 @@ export const getNetworkMap = async (req, res, next) => {
       role: "student",
       "studentProfile.abroad.optIn": true,
       "studentProfile.abroad.lat": { $ne: null },
-    }).select("name studentProfile.abroad");
+    }).select("name photo studentProfile.abroad");
 
     res.json({
       success: true,
@@ -91,6 +92,7 @@ export const getNetworkMap = async (req, res, next) => {
         return {
           id: s._id,
           name: s.name,
+          photo: s.photo,
           city: a.city,
           country: a.country,
           university: a.university,
@@ -191,7 +193,7 @@ export const getNearbyStudents = async (req, res, next) => {
         },
       },
       { $limit: 20 },
-      { $project: { name: 1, "studentProfile.abroad": 1, distanceMeters: 1 } },
+      { $project: { name: 1, photo: 1, "studentProfile.abroad": 1, distanceMeters: 1 } },
     ]);
 
     res.json({
@@ -202,6 +204,7 @@ export const getNearbyStudents = async (req, res, next) => {
         return {
           id: s._id,
           name: s.name,
+          photo: s.photo,
           city: a.city,
           country: a.country,
           university: a.university,

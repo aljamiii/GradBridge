@@ -382,7 +382,7 @@ export default function Chat() {
                 newChatOptions.map((p) => (
                   <button key={p.id} onClick={() => startChat(p)}
                     className="mb-1 flex w-full items-center gap-3 rounded-xl p-2.5 text-left transition-colors hover:bg-white/70">
-                    <Avatar name={p.name} size="md" online={onlineIds.has(String(p.id))} />
+                    <Avatar name={p.name} photo={p.photo} size="md" online={onlineIds.has(String(p.id))} />
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-semibold text-ink-900">{p.name}</p>
                       <p className="truncate text-xs text-ink-400">
@@ -420,7 +420,7 @@ export default function Chat() {
                     "mb-1 flex w-full items-center gap-3 rounded-xl p-2.5 text-left transition-colors",
                     c.id === activeId ? "bg-brand-500/12 ring-1 ring-brand-500/20" : "hover:bg-white/70"
                   )}>
-                  <Avatar name={c.other?.name} size="md"
+                  <Avatar name={c.other?.name} photo={c.other?.photo} size="md"
                     online={c.other && onlineIds.has(String(c.other.id))} />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-baseline justify-between gap-2">
@@ -471,7 +471,7 @@ export default function Chat() {
                   aria-label="Back to conversations">
                   <Icon name="chevronRight" className="h-5 w-5 rotate-180" />
                 </button>
-                <Avatar name={active?.other?.name} size="sm" online={isOnline(active)} />
+                <Avatar name={active?.other?.name} photo={active?.other?.photo} size="sm" online={isOnline(active)} />
                 <div className="min-w-0">
                   <p className="flex items-center gap-2 truncate text-sm font-semibold text-ink-900">
                     {active?.other?.name ?? "Conversation"}

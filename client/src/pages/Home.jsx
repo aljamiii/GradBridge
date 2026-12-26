@@ -2,48 +2,51 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import Icon from "../components/Icon";
+import { DestinationGrid, PhotoCredits } from "../components/CityPhoto";
+import ScenePhoto from "../components/ScenePhoto";
+import Illustration, { BridgeScene } from "../components/Illustrations";
 import { Button, cx } from "../components/ui";
 
 /* ------------------------------------------------------------------- data */
 
 const FEATURES = [
   {
-    icon: "wallet",
+    art: "cost",
     title: "Cost, in taka you understand",
     body: "AI estimates tuition, housing, insurance and living costs for your city and lifestyle, then converts them at today's rate — so the number means something.",
   },
   {
-    icon: "target",
+    art: "eligibility",
     title: "Eligibility, honestly assessed",
     body: "Your CGPA, English score and research background compared against what a program actually asks for — with the specific gaps and how to close them.",
   },
   {
-    icon: "gift",
+    art: "scholarships",
     title: "Scholarships, found for you",
     body: "A scraper reads Scholars4Dev and DAAD daily, an AI structures each listing, and an admin approves it before it reaches you.",
   },
   {
-    icon: "globe",
+    art: "advisor",
     title: "Answers grounded in real guides",
     body: "Ask anything about living in a city. Answers come from a curated knowledge base with live weather — and it says so when it doesn't know.",
   },
   {
-    icon: "map",
+    art: "map",
     title: "People already living there",
     body: "See Bangladeshi students on a world map, filter by who can help with visas or housing, check who's online, and message them directly.",
   },
   {
-    icon: "passport",
+    art: "visa",
     title: "Visa paperwork, sequenced",
     body: "A checklist built for Bangladeshi applicants — police clearance, bank solvency, embassy specifics — ordered by what takes longest.",
   },
 ];
 
 const STEPS = [
-  { title: "Build your profile", body: "Degree, CGPA, budget, and what you actually care about in a country." },
-  { title: "Explore with data", body: "Costs, scholarships, eligibility and life-fit — all scored against that profile." },
-  { title: "Talk to people", body: "Match with verified mentors, book sessions, reach students already abroad." },
-  { title: "Land prepared", body: "Visa checklist, neighbourhood guide, job market and PR points for after graduation." },
+  { photo: "desk", title: "Build your profile", body: "Degree, CGPA, budget, and what you actually care about in a country." },
+  { photo: "world-map", title: "Explore with data", body: "Costs, scholarships, eligibility and life-fit — all scored against that profile." },
+  { photo: "coffee-chat", title: "Talk to people", body: "Match with verified mentors, book sessions, reach students already abroad." },
+  { photo: "plane-wing", title: "Land prepared", body: "Visa checklist, neighbourhood guide, job market and PR points for after graduation." },
 ];
 
 const STATS = [
@@ -243,7 +246,9 @@ export default function Home() {
             </p>
           </div>
 
-          <div className="animate-rise mt-16">
+          <BridgeScene className="animate-rise mt-12 h-56 w-full rounded-3xl shadow-[var(--shadow-float)] sm:h-auto" />
+
+          <div className="animate-rise mt-12">
             <ProductPreview />
           </div>
         </div>
@@ -261,6 +266,17 @@ export default function Home() {
         </div>
       </section>
 
+      {/* ---------------------------------------------------- destinations */}
+      <section className="mx-auto max-w-6xl px-4 pt-24 sm:px-6">
+        <div className="mx-auto mb-12 max-w-2xl text-center">
+          <p className="text-xs font-semibold uppercase tracking-[0.1em] text-brand-600">Where could you go?</p>
+          <h2 className="mt-3 text-3xl font-bold tracking-tight text-ink-900 sm:text-4xl">
+            Nine countries, compared on what matters to you
+          </h2>
+        </div>
+        <DestinationGrid />
+      </section>
+
       {/* -------------------------------------------------------- features */}
       <section id="features" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-24 sm:px-6">
         <div className="mx-auto max-w-2xl text-center">
@@ -273,9 +289,9 @@ export default function Home() {
         <div className="mt-14 grid gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
           {FEATURES.map((f) => (
             <div key={f.title}>
-              <span className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-brand-50 text-brand-600 ring-1 ring-brand-100">
-                <Icon name={f.icon} />
-              </span>
+              <div className="mb-5 flex justify-center rounded-2xl bg-gradient-to-br from-white/90 to-brand-50 px-4 py-5 ring-1 ring-brand-100">
+                <Illustration name={f.art} className="h-36" />
+              </div>
               <h3 className="text-base font-bold text-ink-900">{f.title}</h3>
               <p className="mt-2 text-sm leading-relaxed text-ink-500">{f.body}</p>
             </div>
@@ -304,6 +320,7 @@ export default function Home() {
                     <span aria-hidden="true" className="hidden h-px flex-1 bg-white/10 lg:block" />
                   )}
                 </div>
+                <ScenePhoto name={s.photo} className="mt-5 h-44 rounded-2xl ring-1 ring-white/10 lg:h-36" />
                 <h3 className="mt-5 text-base font-bold text-white">{s.title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-slate-400">{s.body}</p>
               </div>
@@ -378,6 +395,7 @@ export default function Home() {
 
           <div className="mt-12 border-t border-white/10 pt-6 text-xs">
             © {new Date().getFullYear()} GradBridge. Built with React, Node.js, MongoDB and Gemini.
+            <PhotoCredits />
           </div>
         </div>
       </footer>

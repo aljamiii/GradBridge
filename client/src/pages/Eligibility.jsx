@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../lib/api";
 import { useAuth } from "../context/AuthContext";
+import { PageHeader } from "../components/ui";
 
 const inputClass =
   "w-full rounded-xl border border-white/70 bg-white/60 backdrop-blur-sm px-3.5 py-2.5 text-ink-900 placeholder-slate-400 transition-colors hover:border-slate-400 focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-500/10";
@@ -85,10 +86,15 @@ export default function Eligibility() {
 
   return (
     <div className="mx-auto w-full max-w-4xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
-      <h1 className="animate-rise text-2xl font-bold tracking-tight text-ink-900 sm:text-[1.75rem]">Eligibility & Gap Analyzer</h1>
-      <p className="mt-1 text-ink-500">
-        Rules score your profile against published requirements; AI then explains each gap and how to close it.
-      </p>
+      <PageHeader
+        art="eligibility"
+        title="Eligibility &amp; Gap Analyzer"
+        description={
+          <>
+            Rules score your profile against published requirements; AI then explains each gap and how to close it.
+          </>
+        }
+      />
 
       {/* Profile snapshot the analysis will use */}
       <div className="mt-6 glass-card rounded-2xl p-4 text-sm shadow-[var(--shadow-card)]">

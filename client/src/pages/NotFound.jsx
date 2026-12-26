@@ -6,6 +6,7 @@
 import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import Icon from "../components/Icon";
+import Illustration from "../components/Illustrations";
 import { Button } from "../components/ui";
 
 export default function NotFound() {
@@ -21,6 +22,8 @@ export default function NotFound() {
           Grad<span className="text-brand-600">Bridge</span>
         </span>
       </Link>
+
+      <Illustration name="lost" className="mb-6 w-64" />
 
       <p className="text-sm font-semibold uppercase tracking-[0.1em] text-brand-600">
         404

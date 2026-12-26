@@ -9,6 +9,7 @@ import { notify } from "../services/notify.js";
 const publicPerson = (u) => ({
   id: u._id,
   name: u.name,
+  photo: u.photo,
   role: u.role,
   university: u.mentorProfile?.university ?? u.studentProfile?.abroad?.university ?? null,
   city: u.studentProfile?.abroad?.city ?? null,
@@ -18,7 +19,7 @@ const publicPerson = (u) => ({
 });
 
 const PERSON_FIELDS =
-  "name role mentorProfile.university studentProfile.abroad studentProfile.researchInterest";
+  "name photo role mentorProfile.university studentProfile.abroad studentProfile.researchInterest";
 
 // Ping both sides so open tabs refresh their badges/lists.
 const notifySockets = (...userIds) => {
