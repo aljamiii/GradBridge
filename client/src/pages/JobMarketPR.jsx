@@ -230,3 +230,4 @@ export default function JobMarketPR() {
     </div>
   );
 }
+
